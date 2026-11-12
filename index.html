@@ -1726,7 +1726,33 @@ const YEXT_ACCOUNT_UID = '5554655';
 const PARENT_ACCOUNT_ID = '4079861';
 
 // Real Google-only optimization link fetched from /optimizationlink?taskIds=29 (task 29 = Connect to Google My Business) 2026-08-06
-const GBP_OPTIMIZATION_LINK = 'https://reseller123.optimizelocation.com/users/tokens?token=a8Q-P838rzDioSkNku-bE5vJ';
+// Fallback only — optimization link tokens expire. getFreshGbpLink() fetches a new one via the proxy on every click.
+let GBP_OPTIMIZATION_LINK = 'https://reseller123.optimizelocation.com/users/tokens?token=1auplgO8g1HjmEBOpkK7bCig';
+
+// Listing-row Connect buttons: always open a freshly generated link (tokens expire)
+async function openFreshGbpLink(e) {
+  e.preventDefault();
+  const w = window.open('about:blank', '_blank');
+  const link = await getFreshGbpLink();
+  if (w) w.location = link; else window.location = link;
+}
+
+// Fetch a fresh Google-only (taskIds=29) optimization link through the proxy (direct Yext calls are CORS-blocked)
+async function getFreshGbpLink() {
+  try {
+    await checkProxy();
+    const url = buildUrl('/optimizationlink', { locationId: ENTITY_ID, taskIds: 29 });
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const data = await res.json();
+    if (data.response?.link) {
+      GBP_OPTIMIZATION_LINK = data.response.link;
+      console.log('Fresh Google optimization link:', GBP_OPTIMIZATION_LINK);
+    }
+  } catch (e) {
+    console.info('Optimization link refresh failed, using fallback:', e.message);
+  }
+  return GBP_OPTIMIZATION_LINK;
+}
 
 // ===== REAL ENTITY DATA (fetched from Yext API, baked in at build time) =====
 const REAL_ENTITY = {
@@ -2953,7 +2979,8 @@ async function connectPlatform(key) {
   }
 
   // Other platforms — open the Yext optimization portal in a new tab (full window for best UX)
-  const w = window.open(GBP_OPTIMIZATION_LINK, '_blank');
+  const w = window.open('about:blank', '_blank');
+  if (w) w.location = await getFreshGbpLink();
   if (!w) { toast('Popup blocked — please allow popups for this page', 'error'); return; }
   toast(`Opening ${cfg.name} connection portal…`);
   pollWindowClose(w, key);
@@ -2973,22 +3000,7 @@ async function connectGoogle() {
   // GET /v2/accounts/5554655/optimizationlink?locationId=AndyBK&taskIds=29
   // taskIds=29 = "Connect to Google My Business" — scopes the portal to show only that task
   // → response.link: "https://reseller123.optimizelocation.com/users/tokens?token=a8Q-P838rzDioSkNku-bE5vJ"
-  let authUrl = GBP_OPTIMIZATION_LINK;
-
-  // Attempt to refresh the link live with taskIds=29 to scope to Google only
-  try {
-    const url = apiUrl(`/accounts/${ACCOUNT_ID}/optimizationlink`, {
-      locationId: ENTITY_ID, taskIds: 29
-    });
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.response?.link) {
-      authUrl = data.response.link;
-      console.log('Live Google optimization link refreshed:', authUrl);
-    }
-  } catch (e) {
-    console.info('Using baked-in Google optimization link (live refresh failed):', e.message);
-  }
+  const authUrl = await getFreshGbpLink();
 
   setStepState('step-check', 'done');
   setStepState('step-auth', 'active', `Opening authorization window for Google…`);
@@ -3989,7 +4001,7 @@ function renderListings() {
       actions = `<span style="display:flex;align-items:center;gap:4px;color:var(--green);font-size:13px">
         <span class="material-icons" style="font-size:14px">check_circle</span>In Sync</span>`;
     } else if (l.connectUrl) {
-      actions = `<a href="${l.connectUrl}" target="_blank" class="btn btn-primary btn-sm">
+      actions = `<a href="${l.connectUrl}" target="_blank" onclick="openFreshGbpLink(event)" class="btn btn-primary btn-sm">
         <span class="material-icons" style="font-size:14px">link</span>Connect</a>`;
     } else {
       // OPTED_OUT — show Opt In link
