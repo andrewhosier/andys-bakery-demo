@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Toast Local Listings — Andy's Bakery</title>
+  <title>Signpost Local Listings — Andy's Bakery</title>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
   <style>
@@ -619,15 +619,15 @@
     .filter-pill:hover { border-color: var(--blue); color: var(--blue); }
     .filter-pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
   </style>
-  <!-- ===== TOAST THEME (overrides; tokens sampled from pos.toasttab.com) ===== -->
+  <!-- ===== SIGNPOST THEME (overrides; tokens sampled from signpost.com) ===== -->
   <style>
     :root {
-      --toast-orange: #FF4C00;
-      --toast-orange-dark: #D4340B;
-      --toast-orange-tint: #FFF1EB;
-      --toast-ink: #252525;
-      --toast-muted: #565352;
-      --toast-cream: #F6F1EE;
+      --toast-orange: #005DC0;      /* Signpost blue */
+      --toast-orange-dark: #004A9A; /* Signpost blue, hover/active */
+      --toast-orange-tint: #EAF4FE; /* Signpost light blue tint */
+      --toast-ink: #011830;         /* Signpost navy */
+      --toast-muted: #4A5560;
+      --toast-cream: #F6F0E7;       /* Signpost cream */
       --blue: var(--toast-orange);
       --blue-mid: var(--toast-orange);
       --blue-light: var(--toast-orange-tint);
@@ -641,26 +641,27 @@
     .page-title, .card-title, .header-product, .sidebar-org-name, .biz-name,
     .btn, h1, h2, h3 { font-family: 'Figtree', 'Effra', sans-serif !important; }
     .page-title { font-size: 32px; font-weight: 400; letter-spacing: -.4px; color: var(--toast-ink); }
-    .main { background: #FBF8F6; }
-    .header { border-bottom: 1px solid #EDE6E1; box-shadow: none; }
+    .main { background: #FBF8F3; }
+    .header { border-bottom: 1px solid #E6DACF; box-shadow: none; }
     .header-search { background: var(--toast-cream); border-color: transparent; border-radius: 100px; }
     .header-search input { font-family: 'Source Sans 3', sans-serif; }
     .toast-brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .toast-brand .tb-logo { height: 30px; width: auto; display: block; }
     .toast-brand .tb-word { font-family:'Figtree',sans-serif; font-weight:700; font-size:24px; color:var(--toast-orange); letter-spacing:-.6px; }
     .toast-brand .tb-pill { font-family:'Source Sans 3',sans-serif; font-weight:600; font-size:11px; letter-spacing:1.2px; text-transform:uppercase;
       color:var(--toast-muted); background:var(--toast-cream); padding:4px 10px; border-radius:100px; }
     .avatar { background: var(--toast-ink); }
-    .sidebar { border-right: 1px solid #EDE6E1; }
-    .sidebar-org, .sidebar-biz { border-bottom-color: #EDE6E1; }
-    .biz-icon { background: linear-gradient(135deg, #FF7A3D 0%, var(--toast-orange) 100%); }
+    .sidebar { border-right: 1px solid #E6DACF; }
+    .sidebar-org, .sidebar-biz { border-bottom-color: #E6DACF; }
+    .biz-icon { background: linear-gradient(135deg, #008EEF 0%, var(--toast-orange) 100%); }
     .nav-item { border-radius: 100px; margin: 2px 12px; padding: 0 14px; font-weight: 600; color: var(--toast-ink); }
     .nav-item:hover { background: var(--toast-cream); }
     .nav-item.active { background: var(--toast-orange-tint); color: var(--toast-orange-dark); }
     .nav-item.active .material-icons { color: var(--toast-orange); }
     .nav-section-label { font-weight: 600; letter-spacing: 1.2px; color: var(--toast-muted); }
-    .nav-divider { background: #EDE6E1; }
-    .card, .stat-card, .platform-card { border-color: #EDE6E1 !important; border-radius: var(--radius) !important; }
-    .card-header, .card-footer { border-color: #EDE6E1; }
+    .nav-divider { background: #E6DACF; }
+    .card, .stat-card, .platform-card { border-color: #E6DACF !important; border-radius: var(--radius) !important; }
+    .card-header, .card-footer { border-color: #E6DACF; }
     .btn { border-radius: 100px; padding: 0 20px; font-weight: 500; }
     .btn-sm { padding: 0 14px; }
     .btn-primary { background: var(--toast-orange); }
@@ -681,9 +682,8 @@
 
 <!-- Header -->
 <header class="header">
-  <a class="toast-brand" href="#" onclick="return false" aria-label="Toast Local Listings">
-    <!-- Swap in the official Toast logo SVG from Toast's brand team here if desired -->
-    <span class="tb-word">toast</span>
+  <a class="toast-brand" href="#" onclick="return false" aria-label="Signpost Local Listings">
+    <img class="tb-logo" alt="Signpost" src="data:image/png;base64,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" />
     <span class="tb-pill">Local</span>
   </a>
   <div class="header-divider"></div>
@@ -706,9 +706,9 @@
   <!-- Sidebar -->
   <nav class="sidebar">
     <div class="sidebar-org">
-      <div class="sidebar-org-label">Powered by Toast</div>
+      <div class="sidebar-org-label">Powered by Signpost</div>
       <div class="sidebar-org-name">
-        Toast Partner Portal
+        Signpost Partner Portal
         <span class="material-icons">expand_more</span>
       </div>
     </div>
