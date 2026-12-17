@@ -55,6 +55,21 @@ const V = "20260101";
 
 // Knowledge Graph fields the demo is allowed to write. Anything else is dropped.
 const EDITABLE_FIELDS = [
+  "name",
+  "address",
+  "addressHidden",
+  "closed",
+  "mainPhone",
+  "alternatePhone",
+  "emails",
+  "websiteUrl",
+  "menuUrl",
+  "orderUrl",
+  "reservationUrl",
+  "facebookPageUrl",
+  "instagramHandle",
+  "twitterHandle",
+  "paymentOptions",
   "hours",
   "additionalHoursText",
   "description",

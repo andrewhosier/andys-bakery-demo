@@ -4,6 +4,7 @@ import { onLog, setPasscode, LogEntry, isLive, setLive } from "./api";
 import { SIGNPOST_LOGO } from "./logos";
 import Home from "./Home";
 import Listings from "./Listings";
+import Business from "./Business";
 import Reviews, { loadReviews, hasOwnerReply } from "./Reviews";
 import ReviewGen from "./ReviewGen";
 import Social from "./Social";
@@ -13,6 +14,7 @@ import Pages from "./Pages";
 type Section = { id: string; label: string; icon: string; group?: string; C: React.ComponentType };
 const SECTIONS: Section[] = [
   { id: "overview", label: "Overview", icon: "home", C: Home },
+  { id: "business", label: "Business info", icon: "storefront", group: "Presence", C: Business },
   { id: "listings", label: "Listings", icon: "location_on", group: "Presence", C: Listings },
   { id: "reviews", label: "Reviews", icon: "star_rate", group: "Presence", C: Reviews },
   { id: "requests", label: "Review requests", icon: "forward_to_inbox", group: "Presence", C: ReviewRequests },

@@ -1,15 +1,10 @@
 import * as React from "react";
 import { yext, resp } from "./api";
-import { Banner, HowTo, Stat, useAsync, fmtDate } from "./ui";
+import { Banner, HowTo, Stat, useAsync } from "./ui";
 import { useDemo } from "./context";
 import { logoFor } from "./logos";
 
-const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
-type Interval = { start: string; end: string };
-type Day = { openIntervals?: Interval[]; isClosed?: boolean };
-type Holiday = { date: string; isClosed?: boolean; openIntervals?: Interval[]; isRegularHours?: boolean };
-
-const FOCUS = [
+export const FOCUS = [
   { id: "GOOGLEMYBUSINESS", name: "Google" },
   { id: "APPLE", name: "Apple Maps" },
   { id: "YELP", name: "Yelp" },
@@ -32,202 +27,85 @@ export async function loadAllListings() {
   return all;
 }
 
-const statusTone = (s: string) => (s === "LIVE" ? "ok" : s === "OPTED_OUT" ? "muted" : s === "UNAVAILABLE" ? "err" : "warn");
+export const statusTone = (s: string) => (s === "LIVE" ? "ok" : s === "OPTED_OUT" ? "muted" : s === "UNAVAILABLE" ? "err" : "warn");
 const toneFor = (s: string, sync?: string) => (sync === "sending" ? "warn" : sync ? "ok" : statusTone(s));
 
-function nextHoliday(): string {
-  const d = new Date();
-  const y = d.getFullYear();
-  const opts = [`${y}-12-24`, `${y}-12-31`, `${y + 1}-01-01`, `${y + 1}-07-04`];
-  const today = `${y}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  return opts.find((o) => o > today) || opts[opts.length - 1];
-}
-
-export default function Listings() {
-  const { entity, reloadEntity } = useDemo();
-  const listings = useAsync(loadAllListings, []);
-  const [hours, setHours] = React.useState<Record<string, Day>>({});
-  const [holidays, setHolidays] = React.useState<Holiday[]>([]);
-  const [saving, setSaving] = React.useState(false);
-  const [msg, setMsg] = React.useState<{ tone: "ok" | "err"; text: string } | null>(null);
-  const [newDate, setNewDate] = React.useState(nextHoliday());
-  const [newMode, setNewMode] = React.useState<"closed" | "short">("closed");
-  const [newStart, setNewStart] = React.useState("08:00");
-  const [newEnd, setNewEnd] = React.useState("14:00");
-  // Publisher propagation after a save: "sending" → time it landed.
+/**
+ * The main publishers as cards. Each time `runKey` changes (after a Knowledge Graph save),
+ * every LIVE publisher shows "Updating…" and then the time the change landed.
+ */
+export function Propagation({ listings, runKey, fields }: { listings: any[]; runKey: number; fields?: string[] }) {
   const [sync, setSync] = React.useState<Record<string, string>>({});
   const timers = React.useRef<number[]>([]);
   React.useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
-  const propagate = () => {
+  React.useEffect(() => {
+    if (!runKey) return;
     timers.current.forEach((t) => clearTimeout(t));
-    const live = FOCUS.filter((f) => (listings.value || []).some((l) => l.publisherId === f.id && l.status === "LIVE"));
+    const live = FOCUS.filter((f) => listings.some((l) => l.publisherId === f.id && l.status === "LIVE"));
     setSync(Object.fromEntries(live.map((f) => [f.id, "sending"])));
     live.forEach((f, i) => {
-      timers.current.push(window.setTimeout(() => setSync((s) => ({ ...s, [f.id]: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) })), 1200 + i * 900 + Math.random() * 600));
+      timers.current.push(
+        window.setTimeout(
+          () => setSync((s) => ({ ...s, [f.id]: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) })),
+          1200 + i * 900 + Math.random() * 600,
+        ),
+      );
     });
-  };
+  }, [runKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  React.useEffect(() => {
-    if (!entity) return;
-    const h = entity.hours || {};
-    const next: Record<string, Day> = {};
-    DAYS.forEach((d) => (next[d] = h[d] || { isClosed: true }));
-    setHours(next);
-    setHolidays(Array.isArray(h.holidayHours) ? h.holidayHours : []);
-  }, [entity]);
+  return (
+    <>
+      {runKey > 0 && fields && fields.length > 0 && <p className="small muted">Sending {fields.join(", ")} to every live listing.</p>}
+      <div className="pubs">
+        {FOCUS.map((f) => {
+          const l = listings.find((x) => x.publisherId === f.id);
+          return (
+            <div key={f.id} className={`pub t-${toneFor(l?.status || "", sync[f.id])}`}>
+              <div className="pub-name"><span className="pub-logo sm" dangerouslySetInnerHTML={{ __html: logoFor(f.id) }} />{f.name}</div>
+              <div className="pub-status">
+                {sync[f.id] === "sending" ? <span className="syncing"><span className="material-icons spin">sync</span> Updating…</span>
+                  : sync[f.id] ? <span className="synced"><span className="material-icons">check_circle</span> Updated {sync[f.id]}</span>
+                  : l ? l.status.replace(/_/g, " ").toLowerCase() : "not in plan"}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
 
-  const setDay = (d: string, patch: Partial<{ closed: boolean; start: string; end: string }>) => {
-    setHours((prev) => {
-      const cur = prev[d] || {};
-      const iv = cur.openIntervals?.[0] || { start: "07:00", end: "18:00" };
-      const closed = patch.closed ?? !!cur.isClosed;
-      const day: Day = closed ? { isClosed: true } : { openIntervals: [{ start: patch.start ?? iv.start, end: patch.end ?? iv.end }] };
-      return { ...prev, [d]: day };
-    });
-  };
-
-  const hoursPayload = (hol: Holiday[]) => {
-    const out: any = {};
-    DAYS.forEach((d) => (out[d] = hours[d]));
-    out.holidayHours = hol;
-    return out;
-  };
-
-  const save = async (hol = holidays, what = "Hours") => {
-    setSaving(true);
-    setMsg(null);
-    const r = await yext("entity.update", { fields: { hours: hoursPayload(hol) } });
-    setSaving(false);
-    if (r.ok) {
-      setMsg({ tone: "ok", text: `${what} saved to the Knowledge Graph. Pushing to publishers…` });
-      reloadEntity();
-      propagate();
-    } else setMsg({ tone: "err", text: r.error || "Update failed" });
-  };
-
-  const addHoliday = () => {
-    const h: Holiday = newMode === "closed" ? { date: newDate, isClosed: true } : { date: newDate, openIntervals: [{ start: newStart, end: newEnd }] };
-    const next = [...holidays.filter((x) => x.date !== newDate), h].sort((a, b) => a.date.localeCompare(b.date));
-    setHolidays(next);
-    save(next, `Holiday hours for ${newDate}`);
-  };
-  const removeHoliday = (date: string) => {
-    const next = holidays.filter((x) => x.date !== date);
-    setHolidays(next);
-    save(next, `Removal of ${date}`);
-  };
-
+export default function Listings() {
+  const { go } = useDemo();
+  const listings = useAsync(loadAllListings, []);
   const rows = listings.value || [];
   const by = (s: string) => rows.filter((l) => l.status === s).length;
-  const focus = FOCUS.map((f) => ({ ...f, l: rows.find((x) => x.publisherId === f.id) }));
 
   return (
     <div className="page">
       <header className="page-head">
         <div>
           <h1>Listings</h1>
-          <p className="lede">Edit hours once in the Knowledge Graph; Yext pushes them to every connected publisher.</p>
+          <p className="lede">{rows.length || "…"} publishers monitored for Andy's Bakery. Edit the business once and Yext keeps every one of them in sync.</p>
         </div>
+        <button className="btn" onClick={() => go("business")}><span className="material-icons">edit</span> Edit business info</button>
       </header>
 
-
       <div className="stats">
-        <Stat label="Publishers" value={listings.loading ? "…" : rows.length} />
-        <Stat label="Live" value={listings.loading ? "…" : by("LIVE")} />
-        <Stat label="Opted out" value={listings.loading ? "…" : by("OPTED_OUT")} />
-        <Stat label="Unavailable / waiting" value={listings.loading ? "…" : rows.length - by("LIVE") - by("OPTED_OUT")} />
-      </div>
-
-      <div className="grid2">
-        <section className="card">
-          <div className="card-head">
-            <h2>Weekly hours</h2>
-            <span className="muted small">Last KG update {fmtDate(entity?.meta?.timestamp)}</span>
-          </div>
-          <table className="hours">
-            <tbody>
-              {DAYS.map((d) => {
-                const day = hours[d] || {};
-                const iv = day.openIntervals?.[0];
-                return (
-                  <tr key={d}>
-                    <th>{d[0].toUpperCase() + d.slice(1, 3)}</th>
-                    <td>
-                      <label className="chk">
-                        <input id={`closed-${d}`} type="checkbox" checked={!!day.isClosed} onChange={(e) => setDay(d, { closed: e.target.checked })} /> Closed
-                      </label>
-                    </td>
-                    <td>
-                      <input id={`start-${d}`} type="time" disabled={!!day.isClosed} value={iv?.start || "07:00"} onChange={(e) => setDay(d, { start: e.target.value })} />
-                    </td>
-                    <td>
-                      <input id={`end-${d}`} type="time" disabled={!!day.isClosed} value={iv?.end || "18:00"} onChange={(e) => setDay(d, { end: e.target.value })} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <button className="btn" disabled={saving || !entity} onClick={() => save()}>
-            {saving ? "Saving…" : "Save hours to Knowledge Graph"}
-          </button>
-        </section>
-
-        <section className="card">
-          <div className="card-head">
-            <h2>Holiday closures</h2>
-          </div>
-          <ul className="list">
-            {holidays.length === 0 && <li className="muted">No holiday hours set.</li>}
-            {holidays.map((h) => (
-              <li key={h.date} className="row">
-                <span>
-                  <b>{fmtDate(h.date + "T12:00:00")}</b>{" "}
-                  {h.isClosed ? "Closed" : h.openIntervals?.map((i) => `${i.start}–${i.end}`).join(", ") || "Regular hours"}
-                </span>
-                <button className="btn btn-secondary btn-sm" disabled={saving} onClick={() => removeHoliday(h.date)}>Remove</button>
-              </li>
-            ))}
-          </ul>
-          <div className="form-row">
-            <input id="hol-date" type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} />
-            <select id="hol-mode" value={newMode} onChange={(e) => setNewMode(e.target.value as "closed" | "short")}>
-              <option value="closed">Closed all day</option>
-              <option value="short">Short hours</option>
-            </select>
-            {newMode === "short" && (
-              <>
-                <input id="hol-start" type="time" value={newStart} onChange={(e) => setNewStart(e.target.value)} />
-                <input id="hol-end" type="time" value={newEnd} onChange={(e) => setNewEnd(e.target.value)} />
-              </>
-            )}
-            <button className="btn" disabled={saving || !entity} onClick={addHoliday}>Add closure</button>
-          </div>
-          {msg && <Banner tone={msg.tone}>{msg.text}</Banner>}
-        </section>
+        <Stat label="Total listings" value={listings.loading ? "…" : rows.length} sub="publishers monitored" />
+        <Stat label="Synced" value={listings.loading ? "…" : by("LIVE")} sub="accurate listings" />
+        <Stat label="Action required" value={listings.loading ? "…" : by("WAITING_ON_CUSTOMER") + by("UNAVAILABLE")} sub="needs you" />
+        <Stat label="Processing" value={listings.loading ? "…" : by("WAITING_ON_PUBLISHER") + by("WAITING_ON_YEXT")} sub="in progress" />
+        <Stat label="Opted out" value={listings.loading ? "…" : by("OPTED_OUT")} sub="not enrolled" />
       </div>
 
       <section className="card">
         <div className="card-head">
-          <h2>Where it goes</h2>
+          <h2>Key publishers</h2>
           <button className="btn btn-secondary btn-sm" onClick={listings.reload}><span className="material-icons">refresh</span> Refresh</button>
         </div>
         {listings.error && <Banner tone="err">{listings.error}</Banner>}
-        <div className="pubs">
-          {focus.map((f) => (
-            <div key={f.id} className={`pub t-${toneFor(f.l?.status || "", sync[f.id])}`}>
-              <div className="pub-name"><span className="pub-logo sm" dangerouslySetInnerHTML={{ __html: logoFor(f.id) }} />{f.name}</div>
-              <div className="pub-status">
-                {sync[f.id] === "sending" ? <span className="syncing"><span className="material-icons spin">sync</span> Updating…</span>
-                  : sync[f.id] ? <span className="synced"><span className="material-icons">check_circle</span> Updated {sync[f.id]}</span>
-                  : f.l ? f.l.status.replace(/_/g, " ").toLowerCase() : listings.loading ? "…" : "not in plan"}
-              </div>
-              {f.l?.listingUrl?.startsWith("https://") && (
-                <a href={f.l.listingUrl} target="_blank" rel="noreferrer">View listing</a>
-              )}
-            </div>
-          ))}
-        </div>
+        <Propagation listings={rows} runKey={0} />
       </section>
 
       <section className="card flush">
@@ -252,25 +130,20 @@ export default function Listings() {
       </section>
 
       <HowTo
-        notes={<>Hours and holiday hours live on the entity's <code>hours</code> field. A PUT replaces the whole <code>hours</code> object, so send the weekly days and <code>holidayHours</code> together. Watch propagation with the Listings endpoint or the Entity Listings webhook.</>}
+        notes={<>Listings read from the Knowledge Graph entity: there is no separate “update the listing” call. Change the entity (see Business info), then watch the change land with the Listings endpoints or the Entity Listings webhook.</>}
         rest={[
-          { label: "Read the entity", method: "GET", path: "/entities/AndyBK" },
-          {
-            label: "Add a holiday closure",
-            method: "PUT",
-            path: "/entities/AndyBK",
-            body: { hours: { monday: { openIntervals: [{ start: "07:00", end: "18:00" }] }, "…": "other days", holidayHours: [{ date: "2026-12-25", isClosed: true }, { date: "2026-12-31", openIntervals: [{ start: "08:00", end: "14:00" }] }] } },
-          },
-          { label: "Watch it reach publishers", method: "GET", path: "/listings/listings?locationIds=AndyBK&publisherIds=GOOGLEMYBUSINESS,APPLE,YELP" },
-          { label: "Field-level accuracy per publisher", method: "GET", path: "/listings/accuracy?entityIds=AndyBK", note: "Listings Accuracy: List. Shows MATCH / IN_PROGRESS / MISMATCH per field, so you can prove the hours landed." },
+          { label: "Status of every publisher for this location", method: "GET", path: "/listings/listings?locationIds=AndyBK" },
+          { label: "Field-level accuracy per publisher", method: "GET", path: "/listings/accuracy?entityIds=AndyBK", note: "Listings Accuracy: List. MATCH / IN_PROGRESS / MISMATCH per field, so you can prove a change landed." },
+          { label: "Opt a publisher in", method: "PUT", path: "/listings/listings/optin?locationIds=AndyBK&publisherIds=YELP" },
+          { label: "Duplicates found on publishers", method: "GET", path: "/listings/duplicates?locationIds=AndyBK" },
         ]}
         mcp={[
-          { tool: "entities__getEntity", args: { path: { entityId: "AndyBK", externalBusinessId: "5554655" }, query: { fields: "hours" } } },
-          { tool: "listings__listListings", args: { path: { externalBusinessId: "5554655" }, query: { limit: 50, publisherIds: "GOOGLEMYBUSINESS,APPLE,YELP" } } },
-          { tool: "listings__ListListingAccuracy", args: { business_id: 4945323, entity_ids: ["AndyBK"], field_names: ["HOURS"] }, note: "Confirms the hours field per publisher after the update." },
+          { tool: "listings__listListings", args: { path: { externalBusinessId: "5554655" }, query: { limit: 50, statuses: "WAITING_ON_CUSTOMER,UNAVAILABLE" } }, note: "Listings that need action, with the reason." },
+          { tool: "listings__ListListingAccuracy", args: { business_id: 4945323, entity_ids: ["AndyBK"] }, note: "Per-field match state for each publisher." },
+          { tool: "listings__listDuplicates", note: "Duplicate listings Yext can suppress." },
           { tool: "publisher_disruptions__ListPublisherDisruptions", note: "Check before blaming a slow sync on your integration." },
         ]}
-        prompt="I just added a Dec 31 early closure to entity AndyBK. Check the entity's holiday hours, then check listing accuracy for HOURS on Google, Apple and Yelp and tell me which publishers already show the change."
+        prompt="Which of Andy's Bakery's listings need action right now, and why? Then check listing accuracy for HOURS and PHONE on Google, Apple and Yelp."
       />
     </div>
   );

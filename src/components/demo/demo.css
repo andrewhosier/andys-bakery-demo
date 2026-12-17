@@ -332,3 +332,26 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 .spin { animation: spin 1s linear infinite; }
 .mode { display: flex; flex-direction: column; gap: 6px; }
 .log .demo-tag { font-size: 11px; color: var(--sp-muted); }
+
+/* business info */
+.biz-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.biz-forms { display: flex; flex-direction: column; gap: 20px; }
+.biz-side { display: flex; flex-direction: column; gap: 20px; position: sticky; top: calc(var(--header-h) + 20px); }
+.biz-side .pubs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1040px) { .biz-grid { grid-template-columns: 1fr; } .biz-side { position: static; } }
+h3.top, .top { margin-top: 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid #d8cdc2; border-radius: 10px; padding: 6px; background: #fff; margin-top: 4px; }
+.tags input { border: 0; min-height: 32px; flex: 1; min-width: 140px; padding: 4px 6px; box-shadow: none !important; }
+.tag { display: inline-flex; align-items: center; gap: 2px; background: var(--sp-tint); color: var(--sp-blue-dark); border-radius: 100px; padding: 3px 4px 3px 12px; font-size: 13px; font-weight: 600; }
+.tag button { border: 0; background: none; color: inherit; cursor: pointer; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
+.tag button .material-icons { font-size: 16px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px 12px; margin-top: 4px; }
+.gprev { display: flex; flex-direction: column; gap: 8px; }
+.gprev-name { font-family: "Figtree", sans-serif; font-size: 22px; }
+.gprev-row { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.gprev-row .material-icons { color: var(--sp-blue); font-size: 18px; }
+.gprev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.gprev-actions span { border: 1px solid #d8cdc2; border-radius: 100px; padding: 4px 14px; font-size: 13px; font-weight: 600; color: var(--sp-blue-dark); }
+.savebar { position: sticky; bottom: 16px; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid var(--sp-blue); border-radius: 100px; padding: 8px 8px 8px 24px; box-shadow: var(--shadow); }
+@media (max-width: 600px) { .savebar { border-radius: 16px; padding: 12px; } }
+.form label.chk { flex-direction: row; align-items: center; color: var(--sp-navy); font-weight: 500; font-size: 14px; }

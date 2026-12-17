@@ -43,7 +43,8 @@ To run against the real account, add `YEXT_API_KEY` to the site's environment va
 | Section | Reads | Writes |
 |---|---|---|
 | Overview | entity, reviews, listings, posts | none |
-| Listings | entity hours, all publisher listings | `PUT /entities/AndyBK` hours and holiday hours. The entity is marked closed and publishers are opted out, so nothing reaches Google, Apple or Yelp |
+| Business info | entity | `PUT /entities/AndyBK` with only the changed fields: name, address, phone, email, website, hours and holiday hours, links, social, products, services, payments |
+| Listings | all publisher listings | `PUT /entities/AndyBK` hours and holiday hours. The entity is marked closed and publishers are opted out, so nothing reaches Google, Apple or Yelp |
 | Reviews | reviews, workflow rules | `POST /reviews` (simulates a new review), `generateComment`, `POST /reviews/{id}/comments`, `POST /workflowRules` |
 | Review requests | invites, uploaded CSV/JSON | `POST /reviewinvites`, only after the agent's plan is approved and the "test contacts" box is ticked. The sample file uses example.com addresses |
 | Posts | posts | `generatePostText`, `POST /posts` (expected to be rejected while listings are opted out) |

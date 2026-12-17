@@ -8,7 +8,7 @@ import { PostRow, loadPosts } from "./Social";
 const PROFILE_FIELDS = ["name", "description", "mainPhone", "hours", "websiteUrl", "photoGallery", "logo", "categories", "paymentOptions", "frequentlyAskedQuestions", "services", "instagramHandle", "facebookPageUrl", "menuUrl", "orderUrl", "reservationUrl"];
 
 const ASKS = [
-  { n: 1, title: "Listings", text: "Update hours or add a holiday closure, and watch it go out", to: "listings", state: "Knowledge Graph update → Google, Apple, Yelp" },
+  { n: 1, title: "Business info and listings", text: "Update name, address, phone, website or hours, add a holiday closure, and watch it go out", to: "business", state: "Knowledge Graph update → Google, Apple, Yelp" },
   { n: 2, title: "Reviews end to end", text: "Review comes in → reply drafted → approved → posted", to: "reviews", state: "Inbox, AI draft, approval queue, workflow rules" },
   { n: 3, title: "Review requests", text: "How Review Generation sends an ask after a visit", to: "requests", state: "Upload, agent, approve, send" },
   { n: 4, title: "Scout", text: "Competitor rankings, AI visibility, recommendation → fix", to: "scout", state: "Rankings, AI visibility, one-click fixes" },
@@ -54,7 +54,7 @@ export default function Home() {
         <Stat label="Reviews awaiting reply" value={reviews.loading ? "…" : awaiting} sub={<button className="link" onClick={() => go("reviews")}>Open inbox</button>} />
         <Stat label="Listings live" value={listings.loading ? "…" : `${live}/${ls.length}`} sub="publishers in sync" />
         <Stat label="Profile completeness" value={entity ? `${Math.round((filled / PROFILE_FIELDS.length) * 100)}%` : "…"} sub={`${filled} of ${PROFILE_FIELDS.length} key fields`} />
-        <Stat label="Next holiday hours" value={nextHol ? new Date(nextHol.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "None set"} sub={nextHol ? (nextHol.isClosed ? "closed" : "short hours") : <button className="link" onClick={() => go("listings")}>Add one</button>} />
+        <Stat label="Next holiday hours" value={nextHol ? new Date(nextHol.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "None set"} sub={nextHol ? (nextHol.isClosed ? "closed" : "short hours") : <button className="link" onClick={() => go("business")}>Add one</button>} />
         <Stat label="Social posts" value={posts.loading ? "…" : (posts.value || []).length} sub={<button className="link" onClick={() => go("posts")}>Compose</button>} />
         <Stat label="AI visibility (Scout)" value="30%" sub="market leader 66%" />
       </div>
