@@ -1,0 +1,8 @@
+node_modules
+dist
+.yext
+localData
+sites-rendered-output
+.artifact-output
+.env
+.env.*

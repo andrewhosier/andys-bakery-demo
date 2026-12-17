@@ -1,0 +1,10 @@
+{
+  "features": [
+    {
+      "name": "index",
+      "templateType": "JS",
+      "staticPage": {}
+    }
+  ],
+  "streams": []
+}

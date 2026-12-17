@@ -3,16 +3,71 @@
     "assets": [
       {
         "root": "dist",
+        "pattern": "assets/**/*"
+      },
+      {
+        "root": "dist",
+        "pattern": "modules/**/*"
+      },
+      {
+        "root": "dist/public_assets",
         "pattern": "**/*"
+      }
+    ],
+    "features": "sites-config/features.json",
+    "plugins": [
+      {
+        "pluginName": "PagesGenerator",
+        "sourceFiles": [
+          {
+            "root": "dist/plugin",
+            "pattern": "*{.ts,.json}"
+          },
+          {
+            "root": "dist",
+            "pattern": "assets/{server,static,renderer,render,client}/**/*{.js,.css}"
+          }
+        ],
+        "event": "ON_PAGE_GENERATE",
+        "functionName": "PagesGenerator"
+      },
+      {
+        "pluginName": "yext-84489",
+        "event": "API",
+        "functionName": "default",
+        "apiPath": "api/yext",
+        "sourceFiles": [
+          {
+            "root": "dist/functions/yext-84489",
+            "pattern": "*{.js,.ts}"
+          }
+        ]
+      },
+      {
+        "pluginName": "agent-34436",
+        "event": "API",
+        "functionName": "default",
+        "apiPath": "api/agent",
+        "sourceFiles": [
+          {
+            "root": "dist/functions/agent-34436",
+            "pattern": "*{.js,.ts}"
+          }
+        ]
       }
     ]
   },
   "dependencies": {
     "installDepsCmd": "npm install",
-    "requiredFiles": ["package.json", "package-lock.json"]
+    "requiredFiles": [
+      "package.json",
+      "package-lock.json"
+    ]
   },
   "buildArtifacts": {
     "buildCmd": "npm run build"
+  },
+  "livePreview": {
+    "serveSetupCmd": ":"
   }
 }
- 

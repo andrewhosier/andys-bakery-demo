@@ -1,71 +1,63 @@
-# Andy's Bakery — Yext Pages Site
+# Signpost Local: Andy's Bakery portal on Yext
 
-A production-ready Yext Pages location page for Andy's Bakery, Kingston NY.
-Built with the Yext Pages React framework (TypeScript + Tailwind).
+This repo is the **Signpost Local** partner portal for Andy's Bakery, served at the site root on Yext Pages. It covers the five things Nick asked for (Listings, Reviews end to end, Review requests, Scout, Pages), plus a Home dashboard and Social. Each section makes real Management API calls through Pages serverless functions, and has a **Build it yourself** panel showing the same feature as REST calls (with cURL) and as Yext MCP tool calls.
 
-## Pages included
-- **Location page** — pulls live data from the Knowledge Graph at build time
-  - Business info, hours, contact
-  - Social posts (from `/posts` API)
-  - Reviews with responses (from `/reviews` API)
-  - Schema.org structured data (LocalBusiness, AggregateRating, OpeningHoursSpecification)
-  - Core Web Vitals optimized
+## What's in the repo
 
-## Setup
-
-### 1. Install the Yext CLI
-```bash
-npm install -g @yext/cli
-yext login
+```
+src/templates/index.tsx                 static template → / (index.html)
+src/components/demo/*                   React app (App shell, Overview, Listings, Reviews, Review requests, Posts, Scout, Pages, Signpost theme)
+src/functions/http/api/yext.ts          → /api/yext   allowlisted proxy to the Management API (holds the key)
+src/functions/http/api/agent.ts         → /api/agent  review-request agent + reply drafting fallback
 ```
 
-### 2. Install dependencies
-```bash
+Everything runs on Yext: PagesJS for the site, Pages serverless functions for the API calls and the review-request agent, and the Management API for data. Styles live in `src/components/demo/demo.css` (Signpost tokens carried over from the original portal).
+
+```
 npm install
-```
-
-### 3. Initialize the site
-```bash
-yext init
-```
-This will prompt you to choose your account (5554655) and create a site.
-After init, replace `${{STREAM_ID}}` in `src/templates/location.tsx` with the
-stream ID Yext generates.
-
-### 4. Local development
-```bash
-npm run dev
-# Opens at http://localhost:5173
-```
-
-### 5. Deploy to production
-```bash
-npm run build
-yext sites push
+npm run dev     # local, reads .env
+npm run build   # what Yext runs; also refreshes sites-config/ci.json
 ```
 
 ## Environment variables
-Copy `.env` and fill in your values (already pre-filled for Andy's Bakery):
-```
-YEXT_PUBLIC_API_KEY=<your-api-key>
-YEXT_PUBLIC_ACCOUNT_ID=<your-account-id>
-YEXT_PUBLIC_API_VERSION=20250514
-```
 
-## Project structure
-```
-src/
-  templates/
-    location.tsx          ← main page template
-  components/
-    Header.tsx            ← hero with name, address, action buttons
-    InfoSection.tsx       ← description, contact, hours
-    PostsSection.tsx      ← latest social posts grid
-    ReviewsSection.tsx    ← star summary + review list
-    HoursTable.tsx        ← weekly hours with today highlighted
-    StarRating.tsx        ← reusable star rating
-  types/
-    location.ts           ← TypeScript interfaces
-  styles/
-    index.css             ← Tailwind + custom CSS
-```
+Set these in **Site Settings → Environment Variables**, then redeploy. Don't use the `YEXT_PUBLIC_` prefix, so they stay server-side.
+
+| Name | Required | Value |
+|---|---|---|
+| `YEXT_API_KEY` | yes | A Management API key for the Andy's Bakery account (Developer Console app with Entities, Listings, Reviews, Review Generation, Social and Workflow Rules read/write) |
+| `YEXT_ACCOUNT_ID` | no | Defaults to `me`. Andy's Bakery is `5554655` (uid 4945323) if you use a parent-account key |
+| `YEXT_ENTITY_ID` | no | Defaults to `AndyBK` |
+| `DEMO_PASSCODE` | recommended | If set, every write needs this passcode (enter it under **Settings** in the demo). The site is public, so set this |
+
+For local dev, put the same names in `.env` (not committed) and run `npm run dev`.
+
+## What's live and what's sample
+
+| Section | Reads | Writes |
+|---|---|---|
+| Overview | entity, reviews, listings, posts | none |
+| Listings | entity hours, all publisher listings | `PUT /entities/AndyBK` hours and holiday hours. The entity is marked closed and publishers are opted out, so nothing reaches Google, Apple or Yelp |
+| Reviews | reviews, workflow rules | `POST /reviews` (simulates a new review), `generateComment`, `POST /reviews/{id}/comments`, `POST /workflowRules` |
+| Review requests | invites, uploaded CSV/JSON | `POST /reviewinvites`, only after the agent's plan is approved and the "test contacts" box is ticked. The sample file uses example.com addresses |
+| Posts | posts | `generatePostText`, `POST /posts` (expected to be rejected while listings are opted out) |
+| Scout | **sample data** (Scout is unconfigured on this account) | FAQ fix writes `frequentlyAskedQuestions` to the entity |
+| Pages | entity (preview + JSON-LD) | none |
+
+The **API calls** button (top right) shows every request: method, URL with the key redacted, status, latency and body.
+
+## Things to check on first deploy
+
+- **Workflow rule `filterCriteria`**: the API takes a string but the docs don't show its syntax. Create one rule in the Yext UI, look at it in the Reviews section (it lists rules), and copy the format into the demo's filter fields.
+- **Env var access in functions**: `yext.ts` reads `YEXT_API_KEY` the way the Pages environment-variable docs show, with a `Deno.env` fallback. If the key isn't found after deploy, check the function logs in the Deploys → Functions tab.
+- **`generateComment`** may need a Reviews AI entitlement. If it fails, the portal falls back to a template reply from `/api/agent` and labels the draft.
+- **Approval state** for the demo's own queue (reviews, social) is kept in the browser. *Settings → Reset demo approval state* clears it. Native approvals come from the Workflow Rules created in the Reviews section.
+
+## Demo script (about 15 minutes)
+
+1. **Overview**: hero numbers, then open the API calls drawer to show they're real.
+2. **Listings**: add a Dec 31 short-hours closure, save, show the `PUT` in the drawer, then the publisher statuses and the Listings Accuracy call.
+3. **Reviews**: create a 2★ review, run autopilot (5★ replies post, the 2★ goes to the queue), edit and approve it. Then create the two native workflow rules.
+4. **Review requests**: load the sample file and run the agent. It skips the opt-out, the 40-day-old visit, the bad email, the duplicate and the complaint. Untick everyone (or swap in your own address) before sending.
+5. **Scout**: the sample banner, rankings, AI visibility, local grid. Apply the FAQ fix, which is a live write.
+6. **Pages**: the FAQ now shows in the preview and the JSON-LD. Then walk through the three levels and the salon page plan.

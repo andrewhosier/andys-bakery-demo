@@ -1,13 +1,12 @@
 {
-  "name": "andys-bakery-pages",
+  "name": "andys-bakery-demo",
   "version": "1.0.0",
-  "description": "Andy's Bakery — Yext Pages location site",
+  "description": "Signpost Local portal for Andy's Bakery, built on Yext Pages, Knowledge Graph, Listings, Reviews, Social and Scout",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "pages dev",
+    "build": "pages build",
     "fmt": "prettier --write ."
   },
   "dependencies": {
@@ -17,12 +16,13 @@
   "devDependencies": {
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
-    "@vitejs/plugin-react": "^4.2.0",
-    "autoprefixer": "^10.4.16",
-    "postcss": "^8.4.32",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@yext/pages": "1.3.5",
     "prettier": "^3.1.0",
-    "tailwindcss": "^3.3.6",
-    "typescript": "^5.2.2",
-    "vite": "^5.0.0"
+    "typescript": "^5.4.5",
+    "vite": "^5.4.11"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
