@@ -1,7 +1,7 @@
 import * as React from "react";
 import { DemoProvider, useDemo } from "./context";
 import { onLog, setPasscode, LogEntry, isLive, setLive } from "./api";
-import { SIGNPOST_LOGO } from "./logos";
+import { BRAND_LOGO } from "./logos";
 import Home from "./Home";
 import Listings from "./Listings";
 import Business from "./Business";
@@ -134,12 +134,12 @@ function Shell() {
   return (
     <>
       <header className="header">
-        <a className="brand" href="#overview" aria-label="Signpost Local">
-          <img className="brand-logo" alt="Signpost" src={SIGNPOST_LOGO} />
-          <span className="brand-pill">Local</span>
+        <a className="brand" href="#overview" aria-label="Meevo">
+          <img className="brand-logo" alt="Meevo" src={BRAND_LOGO} />
+          <span className="brand-pill">Marketing</span>
         </a>
         <span className="header-divider" />
-        <span className="header-product">Listings &amp; Social</span>
+        <span className="header-product">Listings, Reviews &amp; Social</span>
         <div className="header-right">
           <button className="btn btn-secondary btn-sm" onClick={() => setLogOpen(!logOpen)} aria-expanded={logOpen}>
             <span className="material-icons">terminal</span> API calls <span className="count">{calls}</span>
@@ -150,8 +150,8 @@ function Shell() {
       <div className="layout">
         <nav className="sidebar" aria-label="Sections">
           <div className="sidebar-org">
-            <div className="sidebar-org-label">Powered by Signpost</div>
-            <div className="sidebar-org-name">Signpost Partner Portal</div>
+            <div className="sidebar-org-label">Powered by MeevoIQ</div>
+            <div className="sidebar-org-name">Meevo Marketing</div>
           </div>
           <div className="sidebar-biz">
             <div className="biz-icon">

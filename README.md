@@ -1,17 +1,17 @@
-# Signpost Local: Andy's Bakery portal on Yext
+# Meevo Marketing: Andy's Bakery portal on Yext
 
-This repo is the **Signpost Local** partner portal for Andy's Bakery, served at the site root on Yext Pages. It covers the five things Nick asked for (Listings, Reviews end to end, Review requests, Scout, Pages), plus a Home dashboard and Social. Each section makes real Management API calls through Pages serverless functions, and has a **Build it yourself** panel showing the same feature as REST calls (with cURL) and as Yext MCP tool calls.
+This repo is the **Meevo Marketing** partner portal for Andy's Bakery, served at the site root on Yext Pages. It covers the five things Nick asked for (Listings, Reviews end to end, Review requests, Scout, Pages), plus a Home dashboard and Social. Each section makes real Management API calls through Pages serverless functions, and has a **Build it yourself** panel showing the same feature as REST calls (with cURL) and as Yext MCP tool calls.
 
 ## What's in the repo
 
 ```
 src/templates/index.tsx                 static template → / (index.html)
-src/components/demo/*                   React app (App shell, Overview, Listings, Reviews, Review requests, Posts, Scout, Pages, Signpost theme)
+src/components/demo/*                   React app (App shell, Overview, Listings, Reviews, Review requests, Posts, Scout, Pages, Meevo theme)
 src/functions/http/api/yext.ts          → /api/yext   allowlisted proxy to the Management API (holds the key)
 src/functions/http/api/agent.ts         → /api/agent  review-request agent + reply drafting fallback
 ```
 
-Everything runs on Yext: PagesJS for the site, Pages serverless functions for the API calls and the review-request agent, and the Management API for data. Styles live in `src/components/demo/demo.css` (Signpost tokens carried over from the original portal).
+Everything runs on Yext: PagesJS for the site, Pages serverless functions for the API calls and the review-request agent, and the Management API for data. Styles live in `src/components/demo/demo.css` (Meevo brand tokens from meevo.com).
 
 ```
 npm install
