@@ -80,7 +80,6 @@ export default function Pages() {
           <h1>Pages</h1>
           <p className="lede">How far Pages goes with Scout: from managed templates to agent-proposed pages to fully custom builds like the one you're using now.</p>
         </div>
-        <Source kind="live" />
       </header>
 
       <section className="card">

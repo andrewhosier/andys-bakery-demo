@@ -187,7 +187,7 @@ export default function Social() {
           </section>
 
           <section className="card">
-            <div className="card-head"><h2>Preview</h2><Source kind="live" /></div>
+            <div className="card-head"><h2>Preview</h2></div>
             <div className="gbp">
               <div className="gbp-head">
                 <span className="pub-logo" dangerouslySetInnerHTML={{ __html: logoFor(publisher) }} />

@@ -1,8 +1,10 @@
-// Client for the demo's serverless functions. Every call is recorded so the
+import { demoCall } from "./mock";
+
+// Client for the portal's serverless functions. Every call is recorded so the
 // "API calls" drawer can show the exact REST request that ran.
 
 export type Trace = { op: string; method: string; url: string; status: number; ms: number; requestBody: unknown };
-export type LogEntry = Trace & { at: string; ok: boolean; error?: string };
+export type LogEntry = Trace & { at: string; ok: boolean; error?: string; demo?: boolean };
 export type YextResult<T = any> = { ok: boolean; status: number; data: T; error?: string; trace?: Trace };
 
 const listeners = new Set<(l: LogEntry[]) => void>();
@@ -33,8 +35,29 @@ export function setPasscode(v: string) {
   }
 }
 
+/** Demo mode (default): answered by ./mock with the exact REST call shown in the log. Live: real Yext via /api/yext. */
+export function isLive(): boolean {
+  try {
+    return localStorage.getItem("demo.mode") === "live";
+  } catch {
+    return false;
+  }
+}
+export function setLive(live: boolean) {
+  try {
+    localStorage.setItem("demo.mode", live ? "live" : "demo");
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export async function yext<T = any>(op: string, params: Record<string, unknown> = {}): Promise<YextResult<T>> {
   const at = new Date().toLocaleTimeString();
+  if (!isLive()) {
+    const out: any = await demoCall(op, params);
+    if (out.trace) push({ ...out.trace, at, ok: out.ok, error: out.error, demo: true });
+    return out;
+  }
   try {
     const res = await fetch("/api/yext", {
       method: "POST",

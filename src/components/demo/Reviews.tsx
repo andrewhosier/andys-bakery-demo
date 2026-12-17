@@ -178,7 +178,6 @@ export default function Reviews() {
           <h1>Reviews</h1>
           <p className="lede">A review comes in, a reply is drafted, someone approves it, and it posts. Positive reviews can skip the approval step.</p>
         </div>
-        <Source kind="live" />
       </header>
 
       <div className="stats">
@@ -274,7 +273,7 @@ export default function Reviews() {
                 <div className="row">
                   <span className="who">
                     <span className="avatar sm">{(r.authorName || "?")[0]}</span>
-                    <span><b>{r.authorName || "Anonymous"}</b> <span className="pub-logo xs" dangerouslySetInnerHTML={{ __html: logoFor(r.publisherId) }} /> <span className="muted small">{r.publisherId === "FIRSTPARTY" ? "First Party" : r.publisherId} · {fmtDate(r.publisherDate || r.reviewDate)}</span><br /><Stars n={r.rating} /></span>
+                    <span><b>{r.authorName || "Anonymous"}</b> <span className="pub-logo xs" dangerouslySetInnerHTML={{ __html: logoFor(r.publisherId) }} /> <span className="muted small">{({ FIRSTPARTY: "First Party", GOOGLEMYBUSINESS: "Google", FACEBOOK: "Facebook", YELP: "Yelp" } as Record<string, string>)[r.publisherId || ""] || r.publisherId} · {fmtDate(r.publisherDate || r.reviewDate)}</span><br /><Stars n={r.rating} /></span>
                   </span>
                   <span className={`pill st-${st}`}>{STAGE_LABEL[st]}</span>
                 </div>

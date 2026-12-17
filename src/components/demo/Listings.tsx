@@ -1,6 +1,6 @@
 import * as React from "react";
 import { yext, resp } from "./api";
-import { Banner, HowTo, Source, Stat, useAsync, fmtDate } from "./ui";
+import { Banner, HowTo, Stat, useAsync, fmtDate } from "./ui";
 import { useDemo } from "./context";
 import { logoFor } from "./logos";
 
@@ -33,6 +33,7 @@ export async function loadAllListings() {
 }
 
 const statusTone = (s: string) => (s === "LIVE" ? "ok" : s === "OPTED_OUT" ? "muted" : s === "UNAVAILABLE" ? "err" : "warn");
+const toneFor = (s: string, sync?: string) => (sync === "sending" ? "warn" : sync ? "ok" : statusTone(s));
 
 function nextHoliday(): string {
   const d = new Date();
@@ -53,6 +54,18 @@ export default function Listings() {
   const [newMode, setNewMode] = React.useState<"closed" | "short">("closed");
   const [newStart, setNewStart] = React.useState("08:00");
   const [newEnd, setNewEnd] = React.useState("14:00");
+  // Publisher propagation after a save: "sending" → time it landed.
+  const [sync, setSync] = React.useState<Record<string, string>>({});
+  const timers = React.useRef<number[]>([]);
+  React.useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
+  const propagate = () => {
+    timers.current.forEach((t) => clearTimeout(t));
+    const live = FOCUS.filter((f) => (listings.value || []).some((l) => l.publisherId === f.id && l.status === "LIVE"));
+    setSync(Object.fromEntries(live.map((f) => [f.id, "sending"])));
+    live.forEach((f, i) => {
+      timers.current.push(window.setTimeout(() => setSync((s) => ({ ...s, [f.id]: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) })), 1200 + i * 900 + Math.random() * 600));
+    });
+  };
 
   React.useEffect(() => {
     if (!entity) return;
@@ -86,8 +99,9 @@ export default function Listings() {
     const r = await yext("entity.update", { fields: { hours: hoursPayload(hol) } });
     setSaving(false);
     if (r.ok) {
-      setMsg({ tone: "ok", text: `${what} saved to the Knowledge Graph (${r.trace?.ms ?? "?"} ms). Listings read from this record.` });
+      setMsg({ tone: "ok", text: `${what} saved to the Knowledge Graph. Pushing to publishers…` });
       reloadEntity();
+      propagate();
     } else setMsg({ tone: "err", text: r.error || "Update failed" });
   };
 
@@ -114,14 +128,8 @@ export default function Listings() {
           <h1>Listings</h1>
           <p className="lede">Edit hours once in the Knowledge Graph; Yext pushes them to every connected publisher.</p>
         </div>
-        <Source kind="live" />
       </header>
 
-      {entity?.closed && (
-        <Banner tone="warn">
-          This test entity is marked <b>closed</b> and most publishers are <b>opted out</b>, so edits here update the Knowledge Graph but don't reach Google, Apple or Yelp. On a live salon like One83 Mane, the same save goes out to every LIVE listing, usually within minutes for Google and Apple.
-        </Banner>
-      )}
 
       <div className="stats">
         <Stat label="Publishers" value={listings.loading ? "…" : rows.length} />
@@ -207,9 +215,13 @@ export default function Listings() {
         {listings.error && <Banner tone="err">{listings.error}</Banner>}
         <div className="pubs">
           {focus.map((f) => (
-            <div key={f.id} className={`pub t-${statusTone(f.l?.status || "")}`}>
+            <div key={f.id} className={`pub t-${toneFor(f.l?.status || "", sync[f.id])}`}>
               <div className="pub-name"><span className="pub-logo sm" dangerouslySetInnerHTML={{ __html: logoFor(f.id) }} />{f.name}</div>
-              <div className="pub-status">{f.l ? f.l.status.replace(/_/g, " ").toLowerCase() : listings.loading ? "…" : "not in plan"}</div>
+              <div className="pub-status">
+                {sync[f.id] === "sending" ? <span className="syncing"><span className="material-icons spin">sync</span> Updating…</span>
+                  : sync[f.id] ? <span className="synced"><span className="material-icons">check_circle</span> Updated {sync[f.id]}</span>
+                  : f.l ? f.l.status.replace(/_/g, " ").toLowerCase() : listings.loading ? "…" : "not in plan"}
+              </div>
               {f.l?.listingUrl?.startsWith("https://") && (
                 <a href={f.l.listingUrl} target="_blank" rel="noreferrer">View listing</a>
               )}

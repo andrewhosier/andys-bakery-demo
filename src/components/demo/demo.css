@@ -325,3 +325,10 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 .log-op { font-family: "Roboto Mono"; font-size: 13px; }
 .log-status { font-weight: 700; }
 .log-detail { padding: 0 0 10px; }
+.syncing { color: var(--amber); display: inline-flex; align-items: center; gap: 4px; text-transform: none; }
+.synced { color: var(--green); display: inline-flex; align-items: center; gap: 4px; text-transform: none; }
+.syncing .material-icons, .synced .material-icons { font-size: 16px; }
+@keyframes spin { to { transform: rotate(-360deg); } }
+.spin { animation: spin 1s linear infinite; }
+.mode { display: flex; flex-direction: column; gap: 6px; }
+.log .demo-tag { font-size: 11px; color: var(--sp-muted); }

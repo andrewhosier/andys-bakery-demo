@@ -1,6 +1,6 @@
 import * as React from "react";
 import { DemoProvider, useDemo } from "./context";
-import { onLog, setPasscode, LogEntry } from "./api";
+import { onLog, setPasscode, LogEntry, isLive, setLive } from "./api";
 import { SIGNPOST_LOGO } from "./logos";
 import Home from "./Home";
 import Listings from "./Listings";
@@ -57,7 +57,9 @@ function ApiLog({ open, onClose }: { open: boolean; onClose: () => void }) {
         <h2>API calls</h2>
         <button className="icon-btn" onClick={onClose} aria-label="Close"><span className="material-icons">close</span></button>
       </div>
-      <p className="muted small">Every request this page makes to Yext through the Pages functions. The API key never leaves the server.</p>
+      <p className="muted small">{isLive()
+        ? "Every request this page makes to Yext through the Pages functions. The API key never leaves the server."
+        : "Demo data is on. Each action shows the exact Yext REST request the live portal sends through its Pages function."}</p>
       <div className="drawer-body">
         {!entries.length && <p className="muted small">No calls yet.</p>}
         {entries.map((e, i) => (
@@ -66,7 +68,7 @@ function ApiLog({ open, onClose }: { open: boolean; onClose: () => void }) {
               <span className={`verb v-${e.method.toLowerCase()}`}>{e.method}</span>
               <span className="log-op">{e.op}</span>
               <span className="log-status">{e.status || "ERR"}</span>
-              <span className="muted small">{e.ms} ms</span>
+              <span className="muted small">{e.demo ? "demo" : `${e.ms} ms`}</span>
             </button>
             {sel === i && (
               <div className="log-detail">
@@ -80,6 +82,14 @@ function ApiLog({ open, onClose }: { open: boolean; onClose: () => void }) {
         ))}
       </div>
       <div className="drawer-foot">
+        <div className="mode">
+          <span className="small muted">Data source</span>
+          <div className="seg" role="radiogroup" aria-label="Data source">
+            <button role="radio" aria-checked={!isLive()} className={!isLive() ? "on" : ""} onClick={() => { setLive(false); window.location.reload(); }}>Demo data</button>
+            <button role="radio" aria-checked={isLive()} className={isLive() ? "on" : ""} onClick={() => { setLive(true); window.location.reload(); }}>Live Yext</button>
+          </div>
+          <span className="small muted">Live needs YEXT_API_KEY in the site's environment variables.</span>
+        </div>
         <label className="small">Demo passcode (needed for writes if the site sets DEMO_PASSCODE)
           <input id="demo-pass" type="password" autoComplete="off" value={code} onChange={(e) => { setCode(e.target.value); setPasscode(e.target.value); }} />
         </label>

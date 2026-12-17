@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Banner, Source, Stars, Stat, useAsync, fmtDate } from "./ui";
+import { Stars, Stat, useAsync, fmtDate } from "./ui";
 import { useDemo } from "./context";
 import { loadAllListings } from "./Listings";
 import { loadReviews, hasOwnerReply } from "./Reviews";
@@ -8,11 +8,11 @@ import { PostRow, loadPosts } from "./Social";
 const PROFILE_FIELDS = ["name", "description", "mainPhone", "hours", "websiteUrl", "photoGallery", "logo", "categories", "paymentOptions", "frequentlyAskedQuestions", "services", "instagramHandle", "facebookPageUrl", "menuUrl", "orderUrl", "reservationUrl"];
 
 const ASKS = [
-  { n: 1, title: "Listings", text: "Update hours or add a holiday closure, and watch it go out", to: "listings", state: "Live write to the Knowledge Graph · publisher sync shown, not pushed" },
-  { n: 2, title: "Reviews end to end", text: "Review comes in → reply drafted → approved → posted", to: "reviews", state: "Live" },
-  { n: 3, title: "Review requests", text: "How Review Generation sends an ask after a visit", to: "requests", state: "Live · upload + agent + approval" },
-  { n: 4, title: "Scout", text: "Competitor rankings, AI visibility, recommendation → fix", to: "scout", state: "Sample data · fixes are live" },
-  { n: 5, title: "Pages", text: "How far Pages goes with Scout, and what we'd build", to: "pages", state: "Live preview from the Knowledge Graph" },
+  { n: 1, title: "Listings", text: "Update hours or add a holiday closure, and watch it go out", to: "listings", state: "Knowledge Graph update → Google, Apple, Yelp" },
+  { n: 2, title: "Reviews end to end", text: "Review comes in → reply drafted → approved → posted", to: "reviews", state: "Inbox, AI draft, approval queue, workflow rules" },
+  { n: 3, title: "Review requests", text: "How Review Generation sends an ask after a visit", to: "requests", state: "Upload, agent, approve, send" },
+  { n: 4, title: "Scout", text: "Competitor rankings, AI visibility, recommendation → fix", to: "scout", state: "Rankings, AI visibility, one-click fixes" },
+  { n: 5, title: "Pages", text: "How far Pages goes with Scout, and what we'd build", to: "pages", state: "Page preview, schema, salon page plan" },
 ];
 
 export default function Home() {
@@ -38,7 +38,7 @@ export default function Home() {
       <header className="page-head">
         <div>
           <h1 className="page-title">Overview</h1>
-          <p className="lede">Manage your listings, reviews and social for {entity?.name || "Andy's Bakery"}. Every number here comes live from Yext.</p>
+          <p className="lede">Manage your listings, reviews and social for {entity?.name || "Andy's Bakery"}.</p>
           <div className="meta-row small muted">
             <span>Account <b>{config?.accountId ?? "…"}</b></span>
             <span>Entity <b>{config?.entityId ?? "…"}</b></span>
@@ -48,21 +48,19 @@ export default function Home() {
         <button className="btn" onClick={() => go("posts")}><span className="material-icons">add</span> Create Post</button>
       </header>
 
-      {config && !config.hasKey && <Banner tone="err">The site has no <code>YEXT_API_KEY</code>. Add it in Site Settings → Environment Variables and redeploy; see the README.</Banner>}
-      {entityError && <Banner tone="err">Couldn't load the entity: {entityError}</Banner>}
 
       <div className="stats big">
         <Stat label="Average rating" value={reviews.loading ? "…" : avg.toFixed(1)} sub={<><Stars n={avg} /> {rv.length} reviews</>} />
         <Stat label="Reviews awaiting reply" value={reviews.loading ? "…" : awaiting} sub={<button className="link" onClick={() => go("reviews")}>Open inbox</button>} />
-        <Stat label="Listings live" value={listings.loading ? "…" : `${live}/${ls.length}`} sub={entity?.closed ? "entity marked closed (test)" : "publishers syncing"} />
+        <Stat label="Listings live" value={listings.loading ? "…" : `${live}/${ls.length}`} sub="publishers in sync" />
         <Stat label="Profile completeness" value={entity ? `${Math.round((filled / PROFILE_FIELDS.length) * 100)}%` : "…"} sub={`${filled} of ${PROFILE_FIELDS.length} key fields`} />
         <Stat label="Next holiday hours" value={nextHol ? new Date(nextHol.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "None set"} sub={nextHol ? (nextHol.isClosed ? "closed" : "short hours") : <button className="link" onClick={() => go("listings")}>Add one</button>} />
         <Stat label="Social posts" value={posts.loading ? "…" : (posts.value || []).length} sub={<button className="link" onClick={() => go("posts")}>Compose</button>} />
-        <Stat kind="sample" label="AI visibility (Scout)" value="30%" sub="sample · leader 66%" />
+        <Stat label="AI visibility (Scout)" value="30%" sub="market leader 66%" />
       </div>
 
       <section className="card">
-        <div className="card-head"><h2>Demo walkthrough</h2><Source kind="mixed" /></div>
+        <div className="card-head"><h2>Demo walkthrough</h2></div>
         <ol className="asks">
           {ASKS.map((a) => (
             <li key={a.n}>

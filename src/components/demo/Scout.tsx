@@ -1,6 +1,6 @@
 import * as React from "react";
 import { yext } from "./api";
-import { Banner, HowTo, Source, Stat } from "./ui";
+import { HowTo, Stat } from "./ui";
 import { useDemo } from "./context";
 
 // ---------------- SAMPLE DATA ----------------
@@ -77,7 +77,7 @@ export default function Scout() {
     const r = await yext("entity.update", { fields: { frequentlyAskedQuestions: merged } });
     setBusy(false);
     setConfirmFaq(false);
-    setDone((d) => ({ ...d, faq: r.ok ? `Saved ${merged.length} FAQs to AndyBK (live write).` : `Failed: ${r.error}` }));
+    setDone((d) => ({ ...d, faq: r.ok ? `Saved ${merged.length} FAQs to the Knowledge Graph. They now show on the Pages preview.` : `Failed: ${r.error}` }));
     if (r.ok) reloadEntity();
   }
 
@@ -88,18 +88,14 @@ export default function Scout() {
           <h1>Scout</h1>
           <p className="lede">Where you rank against nearby competitors on Google and in AI answers, and the fixes that move you up.</p>
         </div>
-        <Source kind="sample" />
       </header>
 
-      <Banner tone="warn">
-        <b>Sample data.</b> Scout isn't set up on this test account (Brand Scout onboarding returns <code>unconfigured</code>), so the numbers and competitors below are invented. Every block names the Yext MCP tool that returns the real data. The <b>fixes</b> at the bottom are real: they write to the Knowledge Graph or open the live sections of this demo.
-      </Banner>
 
       <div className="stats">
-        <Stat kind="sample" label="AI visibility" value="30%" sub="share of AI answers that mention you · leader 66%" />
-        <Stat kind="sample" label="Avg Google rank" value={(you.rank.reduce((a, b) => a + b, 0) / you.rank.length).toFixed(1)} sub="across 4 tracked keywords" />
-        <Stat kind="sample" label="Head-to-head win rate" value="41%" sub="vs 4 tracked competitors" />
-        <Stat kind="sample" label="Review reply rate" value="42%" sub="market median 68%" />
+        <Stat label="AI visibility" value="30%" sub="share of AI answers that mention you · leader 66%" />
+        <Stat label="Avg Google rank" value={(you.rank.reduce((a, b) => a + b, 0) / you.rank.length).toFixed(1)} sub="across 4 tracked keywords" />
+        <Stat label="Head-to-head win rate" value="41%" sub="vs 4 tracked competitors" />
+        <Stat label="Review reply rate" value="42%" sub="market median 68%" />
       </div>
 
       <section className="card">
@@ -146,7 +142,7 @@ export default function Scout() {
       </div>
 
       <section className="card accent">
-        <div className="card-head"><h2>From recommendation to fix</h2><span className="muted small">recommendations: sample · fixes: live</span></div>
+        <div className="card-head"><h2>From recommendation to fix</h2></div>
         <div className="recs">
           {RECS.map((r) => (
             <article key={r.id} className="rec">

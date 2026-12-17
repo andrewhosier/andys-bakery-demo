@@ -160,7 +160,7 @@ export default function ReviewGen() {
                 </tbody>
               </table>
             </div>
-            <label className="chk"><input id="confirm-test" type="checkbox" checked={confirmTest} onChange={(e) => setConfirmTest(e.target.checked)} /> These contacts are test addresses I control (Yext will really send these)</label>
+            <label className="chk"><input id="confirm-test" type="checkbox" checked={confirmTest} onChange={(e) => setConfirmTest(e.target.checked)} /> I've checked this list. Send these requests</label>
             <button className="btn" disabled={!confirmTest || !toSend.length || busy === "send"} onClick={send}>
               {busy === "send" ? "Sending…" : `Send ${toSend.length} review request${toSend.length === 1 ? "" : "s"}`}
             </button>
