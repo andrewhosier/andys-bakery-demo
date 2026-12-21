@@ -11,23 +11,33 @@ export type HintSpec = {
 
 const ENTITY = "AndyBK";
 const ACCT = "4945323";
+const ED = `"startDate": "2026-11-01", "endDate": "2026-12-20"`;
 
 export const HINTS: Record<string, HintSpec> = {
   // ---------------- Overview ----------------
   "home.rating": {
     how: "Average of the rating field across all reviews for the entity, computed in the browser.",
-    rest: [{ m: "GET", p: "/reviews?limit=50", n: "Page with pageToken; average `rating`." }],
-    mcp: [{ t: "reviews__listReviews", a: `{ account_id: ${ACCT} }`, n: "Returns rating per review; or ask the agent for the average." }],
+    rest: [
+      { m: "GET", p: "/reviews?limit=50", n: "Page with pageToken; average `rating`." },
+      { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["AVERAGE_RATING"], "dimensions": ["MONTHS"], "filters": { ${ED} } }`},
+    ],
+    mcp: [
+      { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["averageRating", "newReviews"] } }`, n: "Metric view reviews." },
+      { t: "reviews__listReviews", a: `{ account_id: ${ACCT} }` },
+    ],
   },
   "home.awaiting": {
     how: "Reviews with no owner comment yet.",
-    rest: [{ m: "GET", p: "/reviews?limit=50", n: "Count reviews whose `comments` has no BUSINESS_OWNER entry." }],
+    rest: [{ m: "GET", p: "/reviews?awaitingResponse=REVIEW", n: "Response count = reviews waiting for an owner reply." }],
     mcp: [{ t: "reviews__listReviews", a: `{ account_id: ${ACCT}, awaiting_response: true }` }],
   },
   "home.listings": {
     how: "Listings with status LIVE out of all publishers for the location.",
     rest: [{ m: "GET", p: `/listings/listings?locationIds=${ENTITY}&limit=100` }],
-    mcp: [{ t: "listings__listListings", a: `{ path: { externalBusinessId: "5554655" }, query: { limit: 100, statuses: "LIVE" } }` }],
+    mcp: [
+      { t: "listings__listListings", a: `{ path: { externalBusinessId: "5554655" }, query: { limit: 100, statuses: "LIVE" } }` },
+      { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["listingsLive"] } }`, n: "Metric view listingsHealth, for a trend." },
+    ],
   },
   "home.completeness": {
     how: "How many of 16 key profile fields (description, hours, photos, links, FAQs…) have a value.",
@@ -45,14 +55,20 @@ export const HINTS: Record<string, HintSpec> = {
   "home.posts": {
     how: "Count of social posts for the entity.",
     rest: [{ m: "GET", p: `/posts?entityIds=${ENTITY}` }],
-    mcp: [{ t: "actions__ListPendingActions", a: `{ action_types: ["SOCIAL__AUTOPILOT_CREATE_POST"] }`, n: "MCP covers proposed posts; the post list itself is REST." }],
+    mcp: [
+      { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["socialEntityPostCount"] } }`, n: "Metric view socialPosts: counts by network and status." },
+      { t: "actions__ListPendingActions", a: `{ action_types: ["SOCIAL__AUTOPILOT_CREATE_POST"] }`, n: "Posts proposed for approval." },
+    ],
   },
   "home.scout": {
-    how: "Share of AI answers (ChatGPT, Gemini, Perplexity, AI Overviews) that mention the business. Sample until Scout is configured.",
-    rest: [{ m: "POST", p: "/scout/prospectScans", n: "Prospecting API, for businesses not yet on Scout." }],
+    how: "Scout Visibility Score for the location, from the Analytics API. Sample until Scout scans this account.",
+    rest: [
+      { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_VISIBILITY_SCORE"], "dimensions": ["WEEKS"], "filters": { ${ED}, "entityIds": ["${ENTITY}"] } }` },
+      { m: "GET", p: "/analytics/catalog", n: "Confirms which Scout metrics and dimensions this account can report on." },
+    ],
     mcp: [
-      { t: "scout__QueryBrandScoutMetrics", n: "SCOUT_AI_AVG_OVERALL_VISIBILITY_SCORE over time." },
-      { t: "scout__GetMetricsByBrandName", n: "You vs competitors on the same metric." },
+      { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiAnswerRank", "scoutSentimentScore"], date_range: { period: "WEEKS", period_count: 8 } } }`, n: "Metric view aiVisibility." },
+      { t: "analytics__ListMetricViews", a: `{ account_id: ${ACCT} }`, n: "Lists the Scout views: aiVisibility, aiAnswers, aiCitations, scoutSearchResults, scoutMarketPerformance, scoutHeadToHead*." },
     ],
   },
   "home.walkthrough": {
@@ -61,12 +77,12 @@ export const HINTS: Record<string, HintSpec> = {
   },
   "home.reviews": {
     how: "Newest four reviews by review date.",
-    rest: [{ m: "GET", p: "/reviews?limit=4", n: "Default sort is newest first." }],
+    rest: [{ m: "GET", p: "/reviews?limit=4", n: "Newest first by publisher date." }],
     mcp: [{ t: "reviews__listReviews", a: `{ account_id: ${ACCT}, page_size: 4 }` }],
   },
   "home.recentPosts": {
     how: "Newest three posts with publisher, status and first photo.",
-    rest: [{ m: "GET", p: `/posts?entityIds=${ENTITY}&limit=3`, n: "Status is entityPosts[0].status.status." }],
+    rest: [{ m: "GET", p: `/posts?entityIds=${ENTITY}`, n: "Newest first; status is entityPosts[0].status.status." }],
   },
   "home.arch": {
     how: "The browser calls a Pages serverless function; the function adds the API key and calls Yext.",
@@ -119,7 +135,7 @@ export const HINTS: Record<string, HintSpec> = {
     how: "After a save, each LIVE publisher is shown updating. Live, confirm with listing status and accuracy (demo timing is simulated).",
     rest: [
       { m: "GET", p: `/listings/listings?locationIds=${ENTITY}&publisherIds=GOOGLEMYBUSINESS,APPLE,YELP` },
-      { m: "GET", p: `/listings/accuracy?entityIds=${ENTITY}` },
+      { m: "GET", p: `/listings/accuracy?entityId=${ENTITY}`, n: "One entity per call; add publisherIds to narrow." },
     ],
     mcp: [{ t: "listings__ListListingAccuracy", a: `{ business_id: ${ACCT}, entity_ids: ["${ENTITY}"] }` }],
   },
@@ -129,14 +145,14 @@ export const HINTS: Record<string, HintSpec> = {
   "lst.synced": { how: "Listings with status LIVE.", rest: [{ m: "GET", p: `/listings/listings?locationIds=${ENTITY}&statuses=LIVE` }], mcp: [{ t: "listings__listListings", a: `{ query: { statuses: "LIVE" } }` }] },
   "lst.action": { how: "WAITING_ON_CUSTOMER plus UNAVAILABLE; statusDetails says what to do.", rest: [{ m: "GET", p: `/listings/listings?statuses=WAITING_ON_CUSTOMER,UNAVAILABLE` }], mcp: [{ t: "listings__listListings", a: `{ query: { statuses: "WAITING_ON_CUSTOMER,UNAVAILABLE" } }` }] },
   "lst.processing": { how: "WAITING_ON_PUBLISHER plus WAITING_ON_YEXT.", rest: [{ m: "GET", p: `/listings/listings?statuses=WAITING_ON_PUBLISHER,WAITING_ON_YEXT` }], mcp: [{ t: "listings__listListings", a: `{ query: { statuses: "WAITING_ON_PUBLISHER,WAITING_ON_YEXT" } }` }] },
-  "lst.optedout": { how: "Publishers the location is not enrolled in.", rest: [{ m: "GET", p: `/listings/listings?statuses=OPTED_OUT` }, { m: "PUT", p: `/listings/listings/optin?locationIds=${ENTITY}&publisherIds=YELP`, n: "Listings: Opt In (check the reference for exact parameters)." }], mcp: [{ t: "listings__listListings", a: `{ query: { statuses: "OPTED_OUT" } }` }] },
+  "lst.optedout": { how: "Publishers the location is not enrolled in.", rest: [{ m: "GET", p: `/listings/listings?statuses=OPTED_OUT` }, { m: "PUT", p: `/listings/listings/optin?locationIds=${ENTITY}&publisherIds=YELP`, n: "Listings: Opt In." }], mcp: [{ t: "listings__listListings", a: `{ query: { statuses: "OPTED_OUT" } }` }] },
   "lst.key": { how: "Status for Google, Apple, Yelp, Facebook, Bing and ChatGPT picked out of the full list.", rest: [{ m: "GET", p: `/listings/listings?locationIds=${ENTITY}&publisherIds=GOOGLEMYBUSINESS,APPLE,YELP,FACEBOOK,BING,OPENAI` }], mcp: [{ t: "listings__listPublishers", n: "Publisher names and capabilities." }, { t: "publisher_disruptions__ListPublisherDisruptions", n: "Known outages at a publisher." }] },
   "lst.table": { how: "Every publisher with status, reason and live URL.", rest: [{ m: "GET", p: `/listings/listings?locationIds=${ENTITY}`, n: "statusDetails[].unavailableReasonType explains UNAVAILABLE." }, { m: "GET", p: `/listings/duplicates?locationIds=${ENTITY}`, n: "Duplicates Yext can suppress." }], mcp: [{ t: "listings__listListings" }, { t: "listings__listDuplicates" }] },
 
   // ---------------- Reviews ----------------
-  "rev.total": { how: "Count of reviews for the account.", rest: [{ m: "GET", p: "/reviews?limit=50", n: "Response includes count." }], mcp: [{ t: "reviews__listReviews", a: `{ account_id: ${ACCT} }` }] },
-  "rev.avg": { how: "Average rating across reviews.", rest: [{ m: "GET", p: "/reviews?limit=50" }], mcp: [{ t: "reviews__listReviews" }, { t: "reviews__listReviewThemes", n: "What people praise or complain about." }] },
-  "rev.awaiting": { how: "Reviews with no owner reply.", rest: [{ m: "GET", p: "/reviews?limit=50", n: "Filter to reviews without a BUSINESS_OWNER comment." }], mcp: [{ t: "reviews__listReviews", a: `{ awaiting_response: true }` }] },
+  "rev.total": { how: "Count of reviews for the account.", rest: [{ m: "GET", p: "/reviews?limit=50", n: "Response includes count." }, { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["NEW_REVIEWS"], "dimensions": ["MONTHS"] }` }], mcp: [{ t: "reviews__listReviews", a: `{ account_id: ${ACCT} }` }, { t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["newReviews", "reviewResponseRate"] } }` }] },
+  "rev.avg": { how: "Average rating across reviews.", rest: [{ m: "GET", p: "/reviews?limit=50" }, { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["AVERAGE_RATING"], "dimensions": ["MONTHS"] }` }], mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["averageRating"] } }` }, { t: "reviews__listReviewThemes", n: "What people praise or complain about." }] },
+  "rev.awaiting": { how: "Reviews with no owner reply.", rest: [{ m: "GET", p: "/reviews?awaitingResponse=REVIEW", n: "Only reviews still waiting for an owner reply." }], mcp: [{ t: "reviews__listReviews", a: `{ awaiting_response: true }` }] },
   "rev.queue": { how: "Drafts submitted for approval in this portal. In Yext, approval tasks come from workflow rules.", rest: [{ m: "GET", p: "/workflowRules" }], mcp: [{ t: "actions__ListPendingActions", a: `{ action_types: ["REVIEWS__GENERATED_REVIEW_RESPONSE"] }` }] },
   "rev.new": { how: "Creates a first-party review on the entity, to trigger the flow on stage.", rest: [{ m: "POST", p: "/reviews", n: `{ "entityId": "${ENTITY}", "authorName": "…", "rating": 2, "content": "…", "status": "LIVE" }` }], mcp: [{ t: "reviews__getReview", n: "Read it back once created." }] },
   "rev.policy": { how: "Autopilot drafts every new review with Yext AI, posts 4–5★ replies and queues 1–3★. Native rules make Yext do this itself.", rest: [{ m: "POST", p: "/reviews/{reviewId}/generateComment" }, { m: "POST", p: "/workflowRules", n: `{ "ruleType": "GENERATIVE_REVIEW_RESPONSE", "domainConfiguration": { "filterCriteria": "…", "autoPublishGenerativeResponse": true } }` }, { m: "GET", p: "/workflowRules" }], mcp: [{ t: "actions__ListPendingActions", a: `{ action_types: ["REVIEWS__AUTOPILOT_REVIEW_RESPONSE"] }` }] },
@@ -155,14 +171,51 @@ export const HINTS: Record<string, HintSpec> = {
   "post.list": { how: "All posts with publisher, date, status and photo; filter pills filter by publisher.", rest: [{ m: "GET", p: `/posts?entityIds=${ENTITY}`, n: "Filter by publisher client-side." }, { m: "GET", p: "/entityPosts/{entityPostId}/comments", n: "Comments on a post." }], mcp: [{ t: "actions__ListPendingActions", a: `{ action_types: ["SOCIAL__SOCIAL_COMMENT"] }`, n: "Comments waiting for a reply." }] },
 
   // ---------------- Scout ----------------
-  "scout.visibility": { how: "Share of AI answers naming the business (sample data).", mcp: [{ t: "scout__QueryBrandScoutMetrics", n: "SCOUT_AI_AVG_OVERALL_VISIBILITY_SCORE" }, { t: "scout__GetMetricOverTime" }] },
-  "scout.rank": { how: "Average Google local-pack position across tracked keywords (sample data).", mcp: [{ t: "scout__GetLocationMetrics", n: "SCOUT_GOOGLE_RANK per keyword." }, { t: "listings_insights__GetListingsInsights", n: "Search Tracker rank history." }] },
-  "scout.winrate": { how: "How often you beat each competitor where you both appear (sample data).", mcp: [{ t: "scout__GetHeadToHeadWinRates" }, { t: "scout__GetMarketWinRates" }] },
-  "scout.reply": { how: "Share of reviews with an owner reply vs the market (sample data).", mcp: [{ t: "scout__GetMetricsByBrandName", n: "SCOUT_REVIEWS_RESPONDED_TO_FRACTION" }] },
-  "scout.rankings": { how: "You vs competitors per keyword: Google rank and share of AI answers (sample data).", mcp: [{ t: "scout__GetMetricsByBrandName", n: "SCOUT_GOOGLE_RANK and SCOUT_AVG_VISIBILITY_SCORE by brand." }, { t: "scout__ListDimensionCatalog", n: "Keywords and competitors tracked." }] },
-  "scout.ai": { how: "Visibility per AI engine against the leader (sample data).", mcp: [{ t: "scout__GetAIBrandSentimentDetails" }, { t: "scout__GetAICitationsExport", n: "Which pages the AI cited." }, { t: "scout__GetPublishedPromptConfiguration", n: "The prompts Scout asks each engine." }] },
-  "scout.grid": { how: "Rank from searches at points around the salon (sample data).", mcp: [{ t: "scout__GetHexPerformance" }, { t: "scout__GetWinRatesByH3" }, { t: "scout__GetMapPins" }] },
-  "scout.recs": { how: "Each recommendation ties to a Scout signal; the fix is a real API write or a jump to the section that makes it.", rest: [{ m: "PUT", p: `/entities/${ENTITY}`, n: "FAQ fix: { frequentlyAskedQuestions: [{ question, answer }] }" }], mcp: [{ t: "scout__GetSignalMetricMapping", n: "Signal → outcome." }, { t: "actions__ListPendingActions", a: `{ job_types: ["SCOUT__RECOMMENDATION"] }`, n: "Recommendations already turned into approvable actions." }, { t: "brand_scout_onboarding__GetOnboardingStatus", n: "Today: unconfigured." }] },
+  // Scout data is read with the Analytics API (POST /analytics/reports, SCOUT_* metrics from the
+  // Scout Data Dictionary) or, for agents, analytics__QueryMetrics on the Scout metric views.
+  "scout.visibility": {
+    how: "Scout Visibility Score: how visible the location is across Google and AI search (sample data on this account).",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_VISIBILITY_SCORE", "SCOUT_AI_RANK_SCORE"], "dimensions": ["WEEKS"], "filters": { ${ED}, "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiAnswerRank", "scoutSentimentScore"], date_range: { period: "WEEKS", period_count: 8 } } }`, n: "Metric view aiVisibility." }],
+  },
+  "scout.rank": {
+    how: "Average Google local-pack position across tracked keywords (sample data).",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_GOOGLE_RANK"], "dimensions": ["WEEKS"], "filters": { ${ED}, "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutGoogleRank"] } }`, n: "Metric view scoutSearchResults." }],
+  },
+  "scout.winrate": {
+    how: "How often you beat each competitor where you both appear (sample data).",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE", "SCOUT_AI_HEAD_TO_HEAD_WIN_RATE", "SCOUT_SERP_HEAD_TO_HEAD_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { ${ED} } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutOverallHeadToHeadWinRateByLocation", "scoutAiHeadToHeadWinRateByLocation"] } }`, n: "Metric view scoutHeadToHeadByLocation." }, { t: "scout__GetHeadToHeadWinRates", n: "Broken out by competitor." }],
+  },
+  "scout.reply": {
+    how: "Share of Google reviews with an owner reply, vs the market (sample data).",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_REVIEWS_RESPONDED_TO_FRACTION", "SCOUT_NEGATIVE_REVIEWS_RESPONDED_TO_FRACTION"], "dimensions": ["WEEKS"], "filters": { ${ED} } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutAvgReviewResponseDaysLast12Months", "scoutOwnerReviewResponsesPastMonth"] } }`, n: "Metric view scoutSearchResults." }, { t: "scout__GetMetricsByBrandName", n: "Same metric for each competitor." }],
+  },
+  "scout.rankings": {
+    how: "You vs competitors per keyword: Google rank and AI rank (sample data).",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_GOOGLE_RANK", "SCOUT_AI_RANK_SCORE", "SCOUT_RATING", "SCOUT_REVIEW_COUNT"], "dimensions": ["WEEKS"], "filters": { ${ED}, "keyword": [...], "competitor": [...] } }`}, { m: "GET", p: "/analytics/catalog", n: "Lists the dimensions each Scout metric supports in this account." }],
+    mcp: [{ t: "scout__GetMetricsByBrandName", n: "Any Scout metric for you and each competitor." }, { t: "scout__ListDimensionCatalog", n: "Keywords and competitors tracked." }],
+  },
+  "scout.ai": {
+    how: "Visibility per AI engine against the leader (sample data).",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_AI_RANK_SCORE", "SCOUT_AI_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { ${ED} } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutPositiveMentionCount", "scoutNegativeMentionCount", "scoutAiCitationCount"] } }`, n: "Metric views aiAnswers and aiCitations." }, { t: "scout__GetAICitationsExport", n: "Which pages the AI cited." }],
+  },
+  "scout.grid": {
+    how: "Win rate in each map cell around the salon (sample data).",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE"], "dimensions": ["ENTITY_IDS"] }`}],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutOverallHeadToHeadWinRate", "scoutAiHeadToHeadWinRate"] } }`, n: "Metric view scoutHeadToHeadByHex: one row per map cell." }, { t: "scout__GetHexPerformance" }],
+  },
+  "scout.recs": {
+    how: "Each recommendation ties to a Scout signal; the fix is a real API write or a jump to the section that makes it.",
+    rest: [
+      { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_HAS_LOCAL_LANDING_PAGE", "SCOUT_NEW_REVIEWS_PER_MONTH", "SCOUT_AGE_OF_LAST_BUSINESS_HOURS_UPDATE_BY_OWNER_DAYS"], "dimensions": ["WEEKS"] }`},
+      { m: "PUT", p: `/entities/${ENTITY}`, n: "FAQ fix: { frequentlyAskedQuestions: [{ question, answer }] }" },
+    ],
+    mcp: [{ t: "scout__GetSignalMetricMapping", n: "Signal → outcome." }, { t: "actions__ListPendingActions", a: `{ job_types: ["SCOUT__RECOMMENDATION"] }`, n: "Recommendations already turned into approvable actions." }],
+  },
 
   // ---------------- Pages ----------------
   "pages.levels": { how: "Guidance: managed templates, agent-proposed pages, and custom PagesJS builds.", mcp: [{ t: "actions__ListPendingActions", a: `{ action_types: ["PAGES__SCOUT_OPPORTUNITY", "PAGES__PAGE_ADDED"] }` }] },

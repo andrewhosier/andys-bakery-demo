@@ -133,7 +133,7 @@ export default function Listings() {
         notes={<>Listings read from the Knowledge Graph entity: there is no separate “update the listing” call. Change the entity (see Business info), then watch the change land with the Listings endpoints or the Entity Listings webhook.</>}
         rest={[
           { label: "Status of every publisher for this location", method: "GET", path: "/listings/listings?locationIds=AndyBK" },
-          { label: "Field-level accuracy per publisher", method: "GET", path: "/listings/accuracy?entityIds=AndyBK", note: "Listings Accuracy: List. MATCH / IN_PROGRESS / MISMATCH per field, so you can prove a change landed." },
+          { label: "Field-level accuracy per publisher", method: "GET", path: "/listings/accuracy?entityId=AndyBK", note: "Listings Accuracy: List. MATCH / IN_PROGRESS / MISMATCH per field, so you can prove a change landed." },
           { label: "Opt a publisher in", method: "PUT", path: "/listings/listings/optin?locationIds=AndyBK&publisherIds=YELP" },
           { label: "Duplicates found on publishers", method: "GET", path: "/listings/duplicates?locationIds=AndyBK" },
         ]}

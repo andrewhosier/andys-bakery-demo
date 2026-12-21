@@ -325,8 +325,8 @@ export default function Business() {
               paymentOptions: ["VISA", "MASTERCARD", "APPLEPAY", "CASH"],
             },
           },
-          { label: "Edits suggested by publishers or staff", method: "GET", path: "/suggestions?entityIds=AndyBK&statuses=pending", note: "Route profile edits from salon staff through Suggestions so a manager approves them before they go live." },
-          { label: "Prove the change landed", method: "GET", path: "/listings/accuracy?entityIds=AndyBK" },
+          { label: "Edits suggested by publishers or staff", method: "GET", path: "/suggestions?entityIds=AndyBK", note: "Route profile edits from salon staff through Suggestions so a manager approves them before they go live." },
+          { label: "Prove the change landed", method: "GET", path: "/listings/accuracy?entityId=AndyBK" },
         ]}
         mcp={[
           { tool: "entities__getEntity", args: { path: { entityId: "AndyBK", externalBusinessId: "5554655" }, query: { fields: "name,address,mainPhone,websiteUrl,hours" } } },

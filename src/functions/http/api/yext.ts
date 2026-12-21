@@ -176,7 +176,7 @@ const OPS: Record<string, (p: Json) => Call> = {
   },
 
   // ---------- Social ----------
-  "posts.list": () => ({ method: "GET", path: `/posts`, query: { entityIds: entityId(), limit: "50" } }),
+  "posts.list": () => ({ method: "GET", path: `/posts`, query: { entityIds: entityId() } }),
   "social.eligibility": () => ({
     method: "GET",
     path: `/social/eligibility`,

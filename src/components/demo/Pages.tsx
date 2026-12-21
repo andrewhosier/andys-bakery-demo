@@ -148,7 +148,7 @@ export default function Pages() {
         notes={<>This demo is a PagesJS site: <code>src/templates/partner-demo.tsx</code> is a static template, and <code>src/functions/http/api/*.ts</code> are serverless functions that hold the API key. A location template adds a <code>stream</code> in its config so Pages rebuilds the page whenever the entity changes.</>}
         rest={[
           { label: "Content the template streams in", method: "GET", path: "/entities/AndyBK?fields=name,hours,description,frequentlyAskedQuestions" },
-          { label: "Attach a custom domain", method: "POST", path: "/pages/domains", note: "Pages Domains API: domains, associations and managed certificates for each salon's own URL. Body and exact path per the Pages > Domains reference." },
+          { label: "Attach a custom domain", method: "POST", path: "/domains", note: "Pages Domains API; then POST /domains/{domainId}/associations to point it at the site." },
         ]}
         mcp={[
           { tool: "actions__ListPendingActions", args: { parent: "accounts/4945323", action_types: ["PAGES__SCOUT_OPPORTUNITY", "PAGES__PAGE_ADDED", "PAGES__PAGE_REGENERATED", "PAGES__SITEMAP_GENERATION"] }, note: "Page changes Scout or Autopilot has proposed." },

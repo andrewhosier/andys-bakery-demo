@@ -237,7 +237,7 @@ export default function Social() {
         mcp={[
           { tool: "actions__ListPendingActions", args: { parent: "accounts/4945323", action_types: ["SOCIAL__AUTOPILOT_CREATE_POST", "SOCIAL__SOCIAL_COMMENT"] }, note: "Proposed posts and incoming comments waiting on a person." },
           { tool: "reviews__listReviews", args: { account_id: 4945323, min_rating: 5 }, note: "Source material for review-to-post content." },
-          { tool: "scout__QueryBrandScoutMetrics", note: "With Scout on, SCOUT_MOST_RECENT_POST_AGE_DAYS and SCOUT_AVG_POSTS_PER_MONTH against competitors tell you when to post." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutMostRecentPostAgeDays", "socialEntityPostCount"] } }, note: "Days since the last Google post (Scout) and posts per network, to decide when to post." },
         ]}
         prompt="Look at our 5-star reviews from this month and propose three Google posts that feature them, in a friendly tone. Don't publish; give me the drafts."
       />

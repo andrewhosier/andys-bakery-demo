@@ -111,14 +111,14 @@ export default function Home() {
           { label: "Reviews: average rating and awaiting reply", method: "GET", path: "/reviews?limit=50", note: "Page with pageToken for more than 50. Awaiting reply = no BUSINESS_OWNER comment." },
           { label: "Listings: live out of total", method: "GET", path: "/listings/listings?locationIds=AndyBK&limit=100" },
           { label: "Posts: count and recent posts", method: "GET", path: "/posts?entityIds=AndyBK" },
-          { label: "Trend data for charts", method: "POST", path: "/reports", note: "Analytics Reports API for impressions, searches and actions over time; metric and dimension names are in Analytics > Catalog." },
+          { label: "Trend data and Scout scores", method: "POST", path: "/analytics/reports", note: "Analytics API. Same call for listings, reviews, social and Scout metrics; GET /analytics/catalog lists what this account can query.", body: { metrics: ["AVERAGE_RATING", "SCOUT_VISIBILITY_SCORE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-01", endDate: "2026-12-20" } } },
         ]}
         mcp={[
           { tool: "entities__getEntity", args: { path: { entityId: "AndyBK", externalBusinessId: "5554655" } } },
           { tool: "reviews__listReviews", args: { account_id: 4945323, awaiting_response: true } },
           { tool: "listings__listListings", args: { path: { externalBusinessId: "5554655" }, query: { limit: 100 } } },
           { tool: "analytics__QueryMetrics", note: "Profile views, searches and actions for trend cards." },
-          { tool: "scout__QueryBrandScoutMetrics", note: "AI visibility, once Scout is configured." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutAiAnswerRank", "averageRating", "listingsLive"], date_range: { period: "WEEKS", period_count: 8 } } }, note: "Scout, reviews and listings metrics in one query." },
           { tool: "actions__ListGroupedActions", args: { parent: "accounts/4945323" }, note: "Everything waiting for approval, for a to-do card." },
         ]}
         prompt="Give me a one-screen summary for Velvet Fern Salon & Spa: average rating, reviews waiting for a reply, how many listings are live, the next holiday hours, and anything in Action Center that needs approval."

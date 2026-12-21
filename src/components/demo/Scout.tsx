@@ -172,8 +172,10 @@ export default function Scout() {
         title="Recreate Scout with real data"
         notes={<>Turn Scout on first: Brand Scout needs a client configuration (brand, competitors, keywords, prompts). Until then every Scout tool returns empty results, as it does on this account.</>}
         rest={[
-          { label: "Prospect scan of a salon not yet on Yext (sales motion)", method: "POST", path: "/scout/prospectScans", note: "Scout Prospecting API, useful for a reseller pitching new salons. Body per the Scout > Prospecting reference." },
-          { label: "Read the scan's results and evidence", method: "GET", path: "/scout/prospectScans/{prospectScan}/fetchResults" },
+          { label: "Visibility, AI rank and Google rank over time", method: "POST", path: "/analytics/reports", body: { metrics: ["SCOUT_VISIBILITY_SCORE", "SCOUT_AI_RANK_SCORE", "SCOUT_GOOGLE_RANK"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-01", endDate: "2026-12-20", entityIds: ["AndyBK"] } } },
+          { label: "Head-to-head and market win rates", method: "POST", path: "/analytics/reports", body: { metrics: ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE", "SCOUT_AI_WIN_RATE", "SCOUT_SERP_WIN_RATE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-01", endDate: "2026-12-20" } } },
+          { label: "Large reports: check status", method: "GET", path: "/analytics/standardreports/{reportId}", note: "Add async=true to the report call, then poll this." },
+          { label: "What this account can query", method: "GET", path: "/analytics/catalog", note: "Metric and dimension names; Scout metrics are listed in the Scout Data Dictionary." },
           { label: "Apply a fix: FAQs", method: "PUT", path: "/entities/AndyBK", body: { frequentlyAskedQuestions: [{ question: "Do you offer balayage?", answer: "Yes…" }] } },
           { label: "Apply a fix: description with service + city", method: "PUT", path: "/entities/AndyBK", body: { description: "Full-service beauty salon in Kingston, NY…" } },
         ]}
@@ -182,7 +184,8 @@ export default function Scout() {
           { tool: "scout__GetPublishedPromptConfiguration", note: "The AI prompts Scout asks engines (e.g. “best balayage in Kingston”)." },
           { tool: "scout__GetMetricsByBrandName", note: "You vs competitors on any SCOUT_* metric." },
           { tool: "scout__GetHeadToHeadWinRates", note: "Win / loss / tie where you both appear." },
-          { tool: "scout__QueryBrandScoutMetrics", note: "AI visibility, sentiment and citation counts over time." },
+          { tool: "analytics__ListMetricViews", args: { account_id: 4945323 }, note: "Scout views: aiVisibility, aiAnswers, aiCitations, scoutSearchResults, scoutMarketPerformance, scoutHeadToHeadByLocation / ByHex." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutAiAnswerRank", "scoutGoogleRank", "scoutAiWinRate"], date_range: { period: "WEEKS", period_count: 8 } } } },
           { tool: "scout__GetSignalMetricMapping", note: "Which signals drive which outcome; feeds the recommendation list." },
           { tool: "actions__ListPendingActions", args: { parent: "accounts/4945323", job_types: ["SCOUT__RECOMMENDATION"] }, note: "Recommendations already turned into approvable actions." },
         ]}
