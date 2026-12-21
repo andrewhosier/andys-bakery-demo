@@ -134,6 +134,19 @@ const OPS: Record<string, (p: Json) => Call> = {
     write: true,
   }),
   "review.generateComment": (p) => ({ method: "POST", path: `/reviews/${id(p.reviewId)}/generateComment`, body: {} }),
+  // Edit a first-party review (content, rating, author) or an owner reply in place.
+  "review.update": (p) => ({
+    method: "PUT",
+    path: `/reviews/${id(p.reviewId)}`,
+    body: { content: p.content ? str(p.content, 2000) : undefined, rating: p.rating ? Math.min(5, Math.max(1, num(p.rating))) : undefined, authorName: p.authorName ? str(p.authorName, 80) : undefined },
+    write: true,
+  }),
+  "review.commentUpdate": (p) => ({
+    method: "PUT",
+    path: `/reviews/${id(p.reviewId)}/comments/${id(p.commentId)}`,
+    body: { content: str(p.content, 4000) },
+    write: true,
+  }),
   "review.comment": (p) => ({
     method: "POST",
     path: `/reviews/${id(p.reviewId)}/comments`,
@@ -195,6 +208,13 @@ const OPS: Record<string, (p: Json) => Call> = {
       tone: p.tone ? str(p.tone, 40) : undefined,
       postType: p.postType ? str(p.postType, 40) : undefined,
     },
+  }),
+  // Edit a post's text and photo. Yext won't update entity posts that failed to publish.
+  "posts.update": (p) => ({
+    method: "PUT",
+    path: `/posts/${id(p.postId)}`,
+    body: { text: str(p.text, 3000), photoUrls: Array.isArray(p.photoUrls) ? p.photoUrls.slice(0, 1).map((u: unknown) => str(u, 500)) : undefined },
+    write: true,
   }),
   "posts.create": (p) => ({
     method: "POST",
