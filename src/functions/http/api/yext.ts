@@ -140,6 +140,23 @@ const OPS: Record<string, (p: Json) => Call> = {
     body: { content: str(p.content, 4000), visibility: "PUBLIC" },
     write: true,
   }),
+  // TEMPORARY access probes for the three features removed from the portal (read-only, plus a
+  // disabled test rule and invites limited to the demo owner's own contacts).
+  "probe.rules": () => ({ method: "GET", path: `/workflowRules` }),
+  "probe.genSettings": () => ({ method: "GET", path: `/reviews/settings/generation` }),
+  "probe.invites": () => ({ method: "GET", path: `/reviewinvites`, query: { limit: "10" } }),
+  "probe.ruleCreate": (p) => ({
+    method: "POST",
+    path: `/workflowRules`,
+    body: { displayName: "Demo test rule (disabled)", enabled: false, ruleType: "GENERATIVE_REVIEW_RESPONSE", domainConfiguration: { ruleApplication: "NEW_REVIEWS", autoPublishGenerativeResponse: false, filterCriteria: p.filterCriteria ? str(p.filterCriteria, 500) : undefined } },
+    write: true,
+  }),
+  "probe.invite": (p) => {
+    const contact = str(p.contact, 120);
+    if (!["ahosier@yext.com", "+19177243325"].includes(contact)) throw new Error("Test invites only go to the demo owner's own contacts");
+    return { method: "POST", path: `/reviewinvites`, body: [{ entity: { id: entityId() }, firstName: str(p.firstName, 60) || "Andy", lastName: "Test", contact, title: "How was your visit to Velvet Fern?" }], write: true };
+  },
+
   // Review workflow rules, review-generation settings and review invitations are not here:
   // the API returns "App does not have access to this endpoint" for them, so the portal
   // embeds those Yext screens with SSO instead.
