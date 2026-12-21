@@ -129,9 +129,16 @@ function handle(op: string, p: any): Out {
   const E = S.entity;
   switch (op) {
     case "entity.get":
-      return { status: 200, response: E, call: { method: "GET", path: `/entities/${ENTITY}` } };
+      return { status: 200, response: JSON.parse(JSON.stringify(E)), call: { method: "GET", path: `/entities/${ENTITY}` } };
     case "entity.update": {
-      Object.assign(E, p.fields || {});
+      const f: any = { ...(p.fields || {}) };
+      // Mirror Yext: US phone numbers are stored in E.164 (+1XXXXXXXXXX).
+      for (const k of ["mainPhone", "alternatePhone"]) {
+        const d = typeof f[k] === "string" ? f[k].replace(/\D/g, "") : "";
+        if (d.length === 10) f[k] = "+1" + d;
+        else if (d.length === 11 && d[0] === "1") f[k] = "+" + d;
+      }
+      Object.assign(E, f);
       E.meta = { ...E.meta, timestamp: new Date().toISOString() };
       return { status: 200, response: { id: ENTITY }, call: { method: "PUT", path: `/entities/${ENTITY}`, body: p.fields } };
     }

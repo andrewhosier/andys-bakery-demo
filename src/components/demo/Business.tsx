@@ -92,8 +92,14 @@ export default function Business() {
   const [hol, setHol] = React.useState({ date: nextHoliday(), mode: "closed", start: "08:00", end: "14:00" });
 
   const base = React.useMemo(() => (entity ? pick(entity) : null), [entity]);
+  // After a save, take the profile back from Yext as saved. Yext normalises some values
+  // (phones to +1…, URLs), so keeping the typed values would leave a phantom "unsaved change".
+  const resync = React.useRef(false);
   React.useEffect(() => {
-    if (base && !draft) setDraft(JSON.parse(JSON.stringify(base)));
+    if (base && (!draft || resync.current)) {
+      setDraft(JSON.parse(JSON.stringify(base)));
+      resync.current = false;
+    }
   }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!draft || !base) {
@@ -136,6 +142,7 @@ export default function Business() {
       setSent(names);
       setMsg({ tone: "ok", text: `Saved ${names.join(", ")} to the Knowledge Graph.` });
       setRunKey((n) => n + 1);
+      resync.current = true;
       reloadEntity();
     } else setMsg({ tone: "err", text: r.error || "Update failed" });
   }
