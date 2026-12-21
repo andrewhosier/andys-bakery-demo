@@ -215,13 +215,6 @@ const OPS: Record<string, (p: Json) => Call> = {
       postType: p.postType ? str(p.postType, 40) : undefined,
     },
   }),
-  // Edit a post's text and photo. Yext won't update entity posts that failed to publish.
-  "posts.update": (p) => ({
-    method: "PUT",
-    path: `/posts/${id(p.postId)}`,
-    body: { text: str(p.text, 3000), photoUrls: Array.isArray(p.photoUrls) ? p.photoUrls.slice(0, 1).map((u: unknown) => str(u, 500)) : undefined },
-    write: true,
-  }),
   "posts.create": (p) => ({
     method: "POST",
     path: `/posts`,
