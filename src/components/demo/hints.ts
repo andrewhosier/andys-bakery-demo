@@ -203,10 +203,13 @@ export const HINTS: Record<string, HintSpec> = {
     rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_AI_RANK_SCORE", "SCOUT_AI_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { ${ED} } }` }],
     mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutPositiveMentionCount", "scoutNegativeMentionCount", "scoutAiCitationCount"] } }`, n: "Metric views aiAnswers and aiCitations." }, { t: "scout__GetAICitationsExport", n: "Which pages the AI cited." }],
   },
-  "scout.grid": {
-    how: "Win rate in each map cell around the salon (sample data).",
-    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE"], "dimensions": ["ENTITY_IDS"] }`}],
-    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutOverallHeadToHeadWinRate", "scoutAiHeadToHeadWinRate"] } }`, n: "Metric view scoutHeadToHeadByHex: one row per map cell." }, { t: "scout__GetHexPerformance" }],
+  "scout.serp": {
+    how: "Google local results for the selected keyword: who holds the 3-pack, where you rank, and the profile signals behind it (sample data).",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_GOOGLE_RANK", "SCOUT_SERP_WIN_RATE", "SCOUT_RATING", "SCOUT_REVIEW_COUNT", "SCOUT_NEW_REVIEWS_PER_MONTH"], "dimensions": ["WEEKS"], "filters": { ${ED}, "keyword": ["hair salon near me"] } }` }],
+    mcp: [
+      { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutGoogleRank", "scoutRating", "scoutReviewCount", "scoutNewReviewsPerMonth", "scoutAvgReviewResponseDaysLast12Months", "scoutMostRecentPostAgeDays", "scoutListingsAccuracy"] } }`, n: "Metric view scoutSearchResults: one row per business and keyword." },
+      { t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutSerpWinRate"] } }`, n: "Metric view scoutMarketPerformance." },
+    ],
   },
   "scout.recs": {
     how: "Each recommendation ties to a Scout signal; the fix is a real API write or a jump to the section that makes it.",

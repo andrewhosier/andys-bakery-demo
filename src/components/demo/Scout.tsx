@@ -10,11 +10,11 @@ import { useDemo } from "./context";
 
 const KEYWORDS = ["hair salon near me", "balayage kingston ny", "best nail salon kingston", "day spa kingston"];
 const COMPETITORS = [
-  { name: "Velvet Fern Salon & Spa", you: true, rank: [4, 2, 6, 9], ai: [38, 61, 22, 12], rating: 4.6, reviews: 214, replyRate: 0.42 },
-  { name: "Rondout Hair Studio", rank: [1, 5, 2, 3], ai: [71, 33, 64, 40], rating: 4.8, reviews: 512, replyRate: 0.91 },
-  { name: "Stockade Beauty Bar", rank: [2, 1, 4, 6], ai: [55, 70, 31, 18], rating: 4.7, reviews: 388, replyRate: 0.77 },
-  { name: "Hudson Glow Spa", rank: [3, 7, 1, 11], ai: [49, 12, 58, 9], rating: 4.5, reviews: 301, replyRate: 0.35 },
-  { name: "Uptown Shears", rank: [6, 9, 8, 1], ai: [20, 8, 15, 66], rating: 4.4, reviews: 176, replyRate: 0.6 },
+  { name: "Velvet Fern Salon & Spa", you: true, rank: [4, 2, 6, 9], ai: [38, 61, 22, 12], rating: 4.6, reviews: 214, replyRate: 0.42, perMonth: 6, postAge: 38, replyDays: 9.5, accuracy: 0.86, serpWin: [44, 71, 31, 18] },
+  { name: "Rondout Hair Studio", rank: [1, 5, 2, 3], ai: [71, 33, 64, 40], rating: 4.8, reviews: 512, replyRate: 0.91, perMonth: 19, postAge: 4, replyDays: 1.2, accuracy: 0.98, serpWin: [] as number[] },
+  { name: "Stockade Beauty Bar", rank: [2, 1, 4, 6], ai: [55, 70, 31, 18], rating: 4.7, reviews: 388, replyRate: 0.77, perMonth: 14, postAge: 7, replyDays: 2.1, accuracy: 0.95, serpWin: [] as number[] },
+  { name: "Hudson Glow Spa", rank: [3, 7, 1, 11], ai: [49, 12, 58, 9], rating: 4.5, reviews: 301, replyRate: 0.35, perMonth: 11, postAge: 12, replyDays: 6.0, accuracy: 0.91, serpWin: [] as number[] },
+  { name: "Uptown Shears", rank: [6, 9, 8, 1], ai: [20, 8, 15, 66], rating: 4.4, reviews: 176, replyRate: 0.6, perMonth: 9, postAge: 5, replyDays: 3.4, accuracy: 0.97, serpWin: [] as number[] },
 ];
 const ENGINES = [
   { name: "ChatGPT", you: 31, leader: 68 },
@@ -22,17 +22,6 @@ const ENGINES = [
   { name: "Gemini", you: 27, leader: 59 },
   { name: "Perplexity", you: 19, leader: 63 },
 ];
-// 7x7 local grid, Google rank for "hair salon near me" around the store (0 = not in top 20)
-const GRID = [
-  [0, 14, 11, 9, 12, 17, 0],
-  [15, 9, 6, 5, 7, 10, 16],
-  [12, 6, 3, 2, 4, 8, 13],
-  [10, 5, 2, 1, 3, 6, 11],
-  [13, 7, 4, 2, 5, 9, 14],
-  [18, 11, 8, 6, 9, 12, 0],
-  [0, 0, 15, 12, 16, 0, 0],
-];
-
 type Rec = {
   id: string;
   title: string;
@@ -56,9 +45,18 @@ const FAQS = [
   { question: "Do you do bridal hair and makeup?", answer: "Yes. We offer bridal trials and on-site wedding-day styling for the whole party." },
   { question: "What are your holiday hours?", answer: "We post holiday hours on Google and our website each season. We're closed on Christmas Day." },
 ];
+type Biz = (typeof COMPETITORS)[number];
+// Google ranking signals Scout tracks per business (Analytics API / metric view scoutSearchResults)
+const SIGNALS: { label: string; v: (c: Biz) => number; fmt: (n: number) => string; better: "high" | "low" }[] = [
+  { label: "Rating", v: (c) => c.rating, fmt: (n) => `${n}★`, better: "high" },
+  { label: "Reviews", v: (c) => c.reviews, fmt: (n) => String(n), better: "high" },
+  { label: "New reviews / month", v: (c) => c.perMonth, fmt: (n) => String(n), better: "high" },
+  { label: "Avg reply time", v: (c) => c.replyDays, fmt: (n) => `${n} days`, better: "low" },
+  { label: "Last Google post", v: (c) => c.postAge, fmt: (n) => `${n} days ago`, better: "low" },
+  { label: "Listing accuracy", v: (c) => c.accuracy, fmt: (n) => `${Math.round(n * 100)}%`, better: "high" },
+];
 // ------------------------------------------------
 
-const cell = (r: number) => (r === 0 ? "c-none" : r <= 3 ? "c-top" : r <= 7 ? "c-mid" : r <= 12 ? "c-low" : "c-bad");
 
 export default function Scout() {
   const { go, entity, reloadEntity } = useDemo();
@@ -69,6 +67,7 @@ export default function Scout() {
 
   const sorted = [...COMPETITORS].sort((a, b) => a.rank[kw] - b.rank[kw]);
   const you = COMPETITORS[0];
+  const leader = sorted[0];
   const existingFaqs = (entity?.frequentlyAskedQuestions || []) as { question: string; answer: string }[];
 
   async function applyFaq() {
@@ -132,12 +131,32 @@ export default function Scout() {
         </section>
 
         <section className="card">
-          <div className="card-head"><h2>Local grid · “hair salon near me”</h2><Hint id="scout.grid" /></div>
-          <div className="grid7" role="img" aria-label="7 by 7 grid of Google rank around the store">
-            {GRID.flat().map((r, i) => <span key={i} className={cell(r)}>{r || "–"}</span>)}
+          <div className="card-head"><h2>Google search · “{KEYWORDS[kw]}”</h2><Hint id="scout.serp" /></div>
+          <div className="pack">
+            <div className="pack-head small muted">Google local results · tracked businesses</div>
+            {sorted.filter((c, i) => i < 3 || c.you).map((c) => (
+              <div key={c.name} className={`pack-row ${c.you ? "you" : ""} ${c.rank[kw] > 3 ? "out" : ""}`}>
+                <span className="pack-pin">{c.rank[kw]}</span>
+                <span className="pack-name">{c.name}<span className="small muted">{c.rating}★ ({c.reviews}){c.rank[kw] <= 3 ? " · in the 3-pack" : c.you ? ` · not in the 3-pack, behind ${sorted.filter((x) => x.rank[kw] < c.rank[kw]).length} tracked competitors` : ""}</span></span>
+              </div>
+            ))}
           </div>
-          <div className="legend-row small"><span className="c-top">1–3</span><span className="c-mid">4–7</span><span className="c-low">8–12</span><span className="c-bad">13–20</span><span className="c-none">not ranked</span></div>
-          <p className="muted small">Each cell is a search from that point, about 0.5 mi apart. MCP: <code>scout__GetHexPerformance</code>, <code>scout__GetWinRatesByH3</code>, <code>scout__GetMapPins</code>.</p>
+          <table className="sig">
+            <thead><tr><th>Google signal</th><th>You</th><th>#1 · {leader.name}</th></tr></thead>
+            <tbody>
+              {SIGNALS.map((g) => {
+                const behind = g.better === "high" ? g.v(you) < g.v(leader) : g.v(you) > g.v(leader);
+                return (
+                  <tr key={g.label}>
+                    <td>{g.label}</td>
+                    <td className={behind && !leader.you ? "err-text" : ""}>{g.fmt(g.v(you))}</td>
+                    <td>{g.fmt(g.v(leader))}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="muted small">Search-results win rate for this keyword: <b>{you.serpWin[kw]}%</b> (how often you rank above a tracked competitor). Analytics API: <code>SCOUT_GOOGLE_RANK</code>, <code>SCOUT_SERP_WIN_RATE</code>; MCP metric view <code>scoutSearchResults</code>.</p>
         </section>
       </div>
 
@@ -189,7 +208,7 @@ export default function Scout() {
           { tool: "scout__GetSignalMetricMapping", note: "Which signals drive which outcome; feeds the recommendation list." },
           { tool: "actions__ListPendingActions", args: { parent: "accounts/4945323", job_types: ["SCOUT__RECOMMENDATION"] }, note: "Recommendations already turned into approvable actions." },
         ]}
-        prompt="Using Scout, compare One83 Mane with its top 4 competitors for 'hair salon near me' and 'balayage [city]' on Google rank and AI visibility. List the three changes most likely to lift our win rate, and which Yext API call makes each change."
+        prompt="Using Scout, compare Velvet Fern Salon & Spa with its top 4 competitors for 'hair salon near me' and 'balayage [city]' on Google rank and AI visibility. List the three changes most likely to lift our win rate, and which Yext API call makes each change."
       />
     </div>
   );
