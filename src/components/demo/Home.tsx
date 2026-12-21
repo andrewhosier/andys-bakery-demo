@@ -111,7 +111,8 @@ export default function Home() {
           { label: "Reviews: average rating and awaiting reply", method: "GET", path: "/reviews?limit=50", note: "Page with pageToken for more than 50. Awaiting reply = no BUSINESS_OWNER comment." },
           { label: "Listings: live out of total", method: "GET", path: "/listings/listings?locationIds=AndyBK&limit=100" },
           { label: "Posts: count and recent posts", method: "GET", path: "/posts?entityIds=AndyBK" },
-          { label: "Trend data and Scout scores", method: "POST", path: "/analytics/reports", note: "Analytics API. Same call for listings, reviews, social and Scout metrics; GET /analytics/catalog lists what this account can query.", body: { metrics: ["AVERAGE_RATING", "SCOUT_AI_WIN_RATE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-01", endDate: "2026-12-20" } } },
+          { label: "Review trend", method: "POST", path: "/analytics/reports", note: "Analytics API. GET /analytics/catalog lists what this account can query.", body: { metrics: ["AVERAGE_RATING", "NEW_REVIEWS", "RESPONSE_RATE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-01", endDate: "2026-12-20", entityIds: ["AndyBK"] } } },
+          { label: "Scout AI win rate", method: "POST", path: "/analytics/reports", body: { metrics: ["SCOUT_AI_WIN_RATE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-01", endDate: "2026-12-20", entityIds: ["AndyBK"] } } },
         ]}
         mcp={[
           { tool: "entities__getEntity", args: { path: { entityId: "AndyBK", externalBusinessId: "5554655" } } },

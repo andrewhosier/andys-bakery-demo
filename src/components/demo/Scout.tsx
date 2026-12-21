@@ -412,7 +412,7 @@ export default function Scout() {
           <section className="card">
             <div className="card-head"><h2>What clients ask AI</h2><Hint id="scout.prompts" /></div>
             <table className="h2h">
-              <thead><tr><th>Question</th><th>You</th><th>Named first</th></tr></thead>
+              <thead><tr><th>Question (tracked keyword)</th><th>You</th><th>Named first</th></tr></thead>
               <tbody>
                 {AI.prompts.map((p) => (
                   <tr key={p.q}>
@@ -430,21 +430,23 @@ export default function Scout() {
 
       <HowTo
         title="Recreate Scout with real data"
-        notes={<>Scout needs a configuration first (the business, competitors, keywords and AI questions). After that, every number on this page comes from the Analytics API or the MCP analytics tools. The fixes write through the normal Knowledge Graph, Reviews, Social and Pages APIs.</>}
+        notes={<>Scout needs a configuration first (the business, competitors and keywords). After that, every number on this page comes from the Analytics API or the MCP analytics tools; each card's API note says which. Every MCP query here has been validated against the account's metric views. Ranks are bucketed and percentages worked out in the page. The fixes write through the normal Knowledge Graph, Reviews, Social and Pages APIs.</>}
         rest={[
-          { label: "Win rates over time (Overview)", method: "POST", path: "/analytics/reports", body: { metrics: ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE", "SCOUT_SERP_WIN_RATE", "SCOUT_AI_WIN_RATE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-16", endDate: "2026-12-15", entityIds: ["AndyBK"] } } },
+          { label: "Win rates (Overview)", method: "POST", path: "/analytics/reports", note: "For a trend line, run once per period with startDate / endDate.", body: { metrics: ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE", "SCOUT_SERP_WIN_RATE", "SCOUT_AI_WIN_RATE"], filters: { startDate: "2026-11-16", endDate: "2026-12-15", entityIds: ["AndyBK"] } } },
           { label: "Head-to-head record", method: "POST", path: "/analytics/reports", body: { metrics: ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_COUNT", "SCOUT_OVERALL_HEAD_TO_HEAD_LOST_COUNT", "SCOUT_OVERALL_HEAD_TO_HEAD_TIE_COUNT"], filters: { startDate: "2026-11-16", endDate: "2026-12-15", entityIds: ["AndyBK"] } } },
           { label: "Google rank and signals by keyword", method: "POST", path: "/analytics/reports", body: { metrics: ["SCOUT_GOOGLE_RANK", "SCOUT_RATING", "SCOUT_REVIEW_COUNT", "SCOUT_NEW_REVIEWS_PER_MONTH"], filters: { startDate: "2026-11-16", endDate: "2026-12-15", keyword: ["hair salon near me"] } } },
-          { label: "AI rank", method: "POST", path: "/analytics/reports", body: { metrics: ["SCOUT_AI_RANK_SCORE", "SCOUT_AI_HEAD_TO_HEAD_WIN_RATE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-16", endDate: "2026-12-15" } } },
-          { label: "What this account can report on", method: "GET", path: "/analytics/catalog", note: "Lists every metric and dimension, including the Scout sentiment and citation metrics." },
+          { label: "AI rank and head-to-head", method: "POST", path: "/analytics/reports", body: { metrics: ["SCOUT_AI_RANK_SCORE", "SCOUT_AI_HEAD_TO_HEAD_WIN_RATE"], filters: { startDate: "2026-11-16", endDate: "2026-12-15", entityIds: ["AndyBK"] } } },
+          { label: "What this account can report on", method: "GET", path: "/analytics/catalog", note: "Lists the metrics and dimensions the account can query. AI sentiment, citations and search counts aren't in the Scout Data Dictionary for this API; use the MCP queries for those." },
           { label: "Large reports: check status", method: "GET", path: "/analytics/standardreports/{reportId}", note: "Add async=true to the report call, then poll this." },
           { label: "Fix: add FAQs", method: "PUT", path: "/entities/AndyBK", body: { frequentlyAskedQuestions: [{ question: "Do you sell spa gift cards?", answer: "Yes…" }] } },
         ]}
         mcp={[
-          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutSerpWinRate", "scoutAiWinRate"], dimension_ids: ["keyword"] } }, note: "Metric view scoutMarketPerformance: Google and AI win rates." },
-          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutOverallHeadToHeadWinRateByLocation"], dimension_ids: ["brandName"] } }, note: "Metric view scoutHeadToHeadByLocation: the competitor table." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutSerpWinRate", "scoutAiWinRate"], dimension_ids: ["week"], date_range: { period: "WEEKS", period_count: 6 } } }, note: "Metric view scoutMarketPerformance: Google and AI win rates by week." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutOverallHeadToHeadWinCountByLocation", "scoutOverallHeadToHeadLostCountByLocation", "scoutOverallHeadToHeadTieCountByLocation", "scoutOverallHeadToHeadWinRateByLocation"], dimension_ids: ["brandName"] } }, note: "Metric view scoutHeadToHeadByLocation: the competitor table." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutGoogleRank", "scoutRating", "scoutReviewCount", "scoutNewReviewsPerMonth", "scoutAvgReviewResponseDaysLast12Months", "scoutMostRecentPostAgeDays", "scoutListingsAccuracy"], dimension_ids: ["keyword", "businessName"] } }, note: "Metric view scoutSearchResults: Google results and signals." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutAiAnswerRankWithUnranked"], dimension_ids: ["keyword"], where: "isMe = TRUE" } }, note: "Metric view aiVisibility: your AI position per question." },
           { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutUniqueAiSearches", "scoutPositiveMentionCount", "scoutNeutralMentionCount", "scoutNegativeMentionCount"], dimension_ids: ["source"] } }, note: "Metric view aiAnswers: AI searches and sentiment by model." },
-          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutAiCitationCount"], dimension_ids: ["citationClassification", "source"] } }, note: "Metric view aiCitations: where AI gets its facts." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutAiCitationCount"], dimension_ids: ["citationClassification", "isMyBrand"] } }, note: "Metric view aiCitations: where AI gets its facts." },
           { tool: "analytics__ListMetricViews", args: { account_id: 4945323 }, note: "All Scout views and their metrics." },
           { tool: "actions__ListPendingActions", args: { parent: "accounts/4945323" }, note: "Scout's recommended fixes, ready to approve (the Do these next list)." },
         ]}
