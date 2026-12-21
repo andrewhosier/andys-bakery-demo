@@ -61,7 +61,7 @@ function ApiLog({ open, onClose }: { open: boolean; onClose: () => void }) {
       </div>
       <p className="muted small">{isLive()
         ? "Every request this page makes to Yext through the Pages functions. The API key never leaves the server."
-        : "Demo data is on. Each action shows the exact Yext REST request the live portal sends through its Pages function."}</p>
+        : "Offline demo is on: sample data, nothing reaches Yext. Each action shows the exact REST request the live portal sends."}</p>
       <div className="drawer-body">
         {!entries.length && <p className="muted small">No calls yet.</p>}
         {entries.map((e, i) => (
@@ -87,10 +87,10 @@ function ApiLog({ open, onClose }: { open: boolean; onClose: () => void }) {
         <div className="mode">
           <span className="small muted">Data source</span>
           <div className="seg" role="radiogroup" aria-label="Data source">
-            <button role="radio" aria-checked={!isLive()} className={!isLive() ? "on" : ""} onClick={() => { setLive(false); window.location.reload(); }}>Demo data</button>
             <button role="radio" aria-checked={isLive()} className={isLive() ? "on" : ""} onClick={() => { setLive(true); window.location.reload(); }}>Live Yext</button>
+            <button role="radio" aria-checked={!isLive()} className={!isLive() ? "on" : ""} onClick={() => { setLive(false); window.location.reload(); }}>Offline demo</button>
           </div>
-          <span className="small muted">Live needs YEXT_API_KEY in the site's environment variables.</span>
+          <span className="small muted">Live is the default: every section reads and writes the Yext account. Scout shows sample data until Scout is set up on the account.</span>
         </div>
         <label className="small">Demo passcode (needed for writes if the site sets DEMO_PASSCODE)
           <input id="demo-pass" type="password" autoComplete="off" value={code} onChange={(e) => { setCode(e.target.value); setPasscode(e.target.value); }} />

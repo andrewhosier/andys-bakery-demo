@@ -35,12 +35,13 @@ export function setPasscode(v: string) {
   }
 }
 
-/** Demo mode (default): answered by ./mock with the exact REST call shown in the log. Live: real Yext via /api/yext. */
+/** Live (default): every section reads and writes real Yext data via /api/yext.
+ *  Offline demo: answered by ./mock, for showing the portal without a Yext connection. */
 export function isLive(): boolean {
   try {
-    return localStorage.getItem("demo.mode") === "live";
+    return localStorage.getItem("demo.mode") !== "demo";
   } catch {
-    return false;
+    return true;
   }
 }
 export function setLive(live: boolean) {
