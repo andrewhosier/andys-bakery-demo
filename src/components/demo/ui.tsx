@@ -201,3 +201,25 @@ export const fmtDate = (v: string | number | undefined) => {
   const d = Number.isFinite(n) ? new Date(n) : new Date(String(v));
   return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 };
+
+// Features the reseller can't build on the public APIs or the MCP. In a reseller portal
+// these are Yext's own screens, embedded in an iframe and signed in with SSO.
+export function SsoGap({ items, why }: { items: { name: string; detail: string; where: string }[]; why?: React.ReactNode }) {
+  return (
+    <section className="card gap">
+      <div className="card-head">
+        <h2><span className="material-icons">open_in_browser</span> Needs Yext in an iframe (SSO)</h2>
+        <span className="pill">Not available on the API or MCP</span>
+      </div>
+      <p className="small muted">{why || "These features return \"App does not have access to this endpoint\" on the REST API, and the Yext MCP can't create or change them. To offer them, embed the Yext screen in an iframe and sign the user in with SSO, so they never see a second login."}</p>
+      <table className="tbl">
+        <thead><tr><th>Feature</th><th>What it does</th><th>Yext screen to embed</th></tr></thead>
+        <tbody>
+          {items.map((i) => (
+            <tr key={i.name}><td><b>{i.name}</b></td><td className="small">{i.detail}</td><td className="small muted">{i.where}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}

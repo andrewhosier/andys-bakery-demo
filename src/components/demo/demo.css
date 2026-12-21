@@ -462,3 +462,9 @@ h2 .hint { margin-left: 10px; }
   .h2h th, .h2h td { padding: 8px 4px; }
   .sent-row, .cite-row { grid-template-columns: minmax(0, 1fr) 60px 110px; }
 }
+
+/* Features that need Yext in an iframe (SSO) */
+.card.gap { border: 1px dashed #c9b8a6; background: #fbf8f4; }
+.card.gap h2 { display: flex; align-items: center; gap: 8px; }
+.card.gap h2 .material-icons { color: var(--sp-blue); font-size: 22px; }
+.msg { white-space: pre-wrap; background: var(--sp-cream); border-radius: 10px; padding: 10px 12px; margin: 6px 0 0; font-family: inherit; }

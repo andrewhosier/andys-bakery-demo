@@ -1,6 +1,6 @@
 import * as React from "react";
 import { agent, yext, resp } from "./api";
-import { Banner, HowTo, Source, Stars, Stat, useAsync, fmtDate, Hint } from "./ui";
+import { Banner, HowTo, SsoGap, Source, Stars, Stat, useAsync, fmtDate, Hint } from "./ui";
 import { useDemo } from "./context";
 import { logoFor } from "./logos";
 
@@ -51,15 +51,8 @@ const STAGE_LABEL: Record<Stage, string> = { new: "Needs reply", draft: "Draft",
 export default function Reviews() {
   const { entity } = useDemo();
   const reviews = useAsync(loadReviews, []);
-  const rules = useAsync(async () => {
-    const r = await yext("rules.list");
-    if (!r.ok) throw new Error(r.error || "Workflow rules call failed");
-    const body = resp(r);
-    return (body?.workflowRules || body?.rules || (Array.isArray(body) ? body : [])) as any[];
-  }, []);
   const [flows, setFlows] = React.useState<Record<string, Flow>>({});
   const [autoPositive, setAutoPositive] = React.useState(true);
-  const [approver, setApprover] = React.useState("");
   const [busy, setBusy] = React.useState<string | null>(null);
   const [filter, setFilter] = React.useState("all");
   const [banner, setBanner] = React.useState<{ tone: "ok" | "err" | "info"; text: string } | null>(null);
@@ -135,32 +128,6 @@ export default function Reviews() {
     } else setBanner({ tone: "err", text: r.error || "Could not create review" });
   }
 
-  // ---- native Yext workflow rules ----
-  const [posFilter, setPosFilter] = React.useState("rating >= 4");
-  const [negFilter, setNegFilter] = React.useState("rating <= 3");
-  async function createRules() {
-    setBusy("rules");
-    const a = await yext("rules.create", {
-      displayName: "Demo · auto-reply to 4–5★",
-      ruleType: "GENERATIVE_REVIEW_RESPONSE",
-      ruleApplication: "NEW_REVIEWS",
-      filterCriteria: posFilter,
-      autoPublishGenerativeResponse: true,
-    });
-    const b = await yext("rules.create", {
-      displayName: "Demo · approve replies to 1–3★",
-      ruleType: "GENERATIVE_REVIEW_RESPONSE",
-      ruleApplication: "NEW_REVIEWS",
-      filterCriteria: negFilter,
-      autoPublishGenerativeResponse: false,
-      assignee: approver || undefined,
-      dueHours: 24,
-    });
-    setBusy(null);
-    setBanner(a.ok && b.ok ? { tone: "ok", text: "Both workflow rules created in Yext." } : { tone: "err", text: `Rule creation: ${a.ok ? "positive ok" : a.error}; ${b.ok ? "negative ok" : b.error}` });
-    rules.reload();
-  }
-
   const queue = list.filter((r) => stageOf(r) === "pending");
   const FILTERS: [string, string, (r: Review) => boolean][] = [
     ["all", "All", () => true],
@@ -209,29 +176,8 @@ export default function Reviews() {
         <section className="card">
           <div className="card-head"><h2>2 · Response policy</h2><Hint id="rev.policy" /></div>
           <label className="chk"><input id="auto-pos" type="checkbox" checked={autoPositive} onChange={(e) => setAutoPositive(e.target.checked)} /> Auto-post AI replies to 4–5★ reviews</label>
-          <p className="muted small">1–3★ replies always wait for a person. Autopilot drafts with Yext's <code>generateComment</code>, falling back to the demo agent.</p>
+          <p className="muted small">1–3★ replies always wait for a person. Autopilot drafts with Yext's <code>generateComment</code>, falling back to the demo agent. The policy and the approval queue live in the Meevo app, so everything here can be rebuilt on the public API.</p>
           <button className="btn" disabled={busy === "autopilot" || reviews.loading} onClick={runAutopilot}>{busy === "autopilot" ? "Running…" : "Run autopilot on new reviews"}</button>
-          <hr />
-          <h3>Make it native in Yext</h3>
-          <p className="muted small">The same policy as two Review Workflow Rules, so Yext runs it on every new review with no demo code in the loop.</p>
-          <div className="form">
-            <label>Positive filter<input id="pos-filter" value={posFilter} onChange={(e) => setPosFilter(e.target.value)} /></label>
-            <label>Negative filter<input id="neg-filter" value={negFilter} onChange={(e) => setNegFilter(e.target.value)} /></label>
-            <label className="full">Approver email<input id="approver" type="email" placeholder="manager@salon.com" value={approver} onChange={(e) => setApprover(e.target.value)} /></label>
-          </div>
-          <button className="btn btn-secondary" disabled={busy === "rules"} onClick={createRules}>{busy === "rules" ? "Creating…" : "Create both workflow rules"}</button>
-          <p className="muted small">Filter syntax: create one rule in the Yext UI, then check its <code>filterCriteria</code> below and copy the format.</p>
-          <div className="rules">
-            {rules.loading && <span className="muted small">Loading rules…</span>}
-            {rules.error && <span className="muted small">Rules: {rules.error}</span>}
-            {(rules.value || []).map((ru: any) => (
-              <div key={ru.name || ru.displayName} className="rule">
-                <b>{ru.displayName}</b> <span className="pill">{ru.ruleType}</span> {ru.enabled === false && <span className="pill t-muted">disabled</span>}
-                <div className="muted small"><code>{ru.domainConfiguration?.filterCriteria || "all reviews"}</code> · auto-publish {String(!!ru.domainConfiguration?.autoPublishGenerativeResponse)}</div>
-              </div>
-            ))}
-            {!rules.loading && !rules.error && !(rules.value || []).length && <span className="muted small">No workflow rules yet.</span>}
-          </div>
         </section>
       </div>
 
@@ -305,25 +251,23 @@ export default function Reviews() {
         </div>
       </section>
 
+      <SsoGap items={[
+        { name: "Native review workflow rules", detail: "Rules that make Yext itself auto-reply to new reviews or assign approval tasks (manual, auto and generative reply).", where: "Reviews › Workflow Management" },
+        { name: "Approval tasks in Yext", detail: "Approve or reject replies inside Yext, with assignees, user groups and due dates. These tasks are created by workflow rules.", where: "Reviews › Tasks / Approvals" },
+      ]} />
+
       <HowTo
-        notes={<>The demo keeps its approval queue in the browser so you can see each step. In production use Workflow Rules: <code>GENERATIVE_REVIEW_RESPONSE</code> with <code>autoPublishGenerativeResponse: false</code> plus an <code>assignee</code> creates approval tasks inside Yext, and the Reviews webhook tells your app when a review lands.</>}
+        notes={<>Everything on this page uses public endpoints. The policy (which ratings auto-post) and the approval queue are stored in the Meevo app: this demo keeps them in the browser, production would keep them in Meevo's database. Poll <code>GET /reviews</code> for new first-party reviews, draft with <code>generateComment</code>, and post with <code>comments</code> once a person approves.</>}
         rest={[
           { label: "New review arrives (or simulate one)", method: "POST", path: "/reviews", body: { entityId: "AndyBK", authorName: "Demo Guest", rating: 2, content: "…", status: "LIVE" } },
-          { label: "List reviews awaiting a reply", method: "GET", path: "/reviews?limit=50" },
+          { label: "List first-party reviews awaiting a reply", method: "GET", path: "/reviews?publisherIds=FIRSTPARTY&awaitingResponse=REVIEW" },
           { label: "AI-draft a reply", method: "POST", path: "/reviews/{reviewId}/generateComment" },
           { label: "Post the approved reply", method: "POST", path: "/reviews/{reviewId}/comments", body: { content: "Thanks so much…", visibility: "PUBLIC" } },
-          {
-            label: "Native approval rule",
-            method: "POST",
-            path: "/workflowRules",
-            body: { displayName: "Approve replies to 1–3★", ruleType: "GENERATIVE_REVIEW_RESPONSE", assignee: "manager@salon.com", domainConfiguration: { ruleApplication: "NEW_REVIEWS", filterCriteria: "rating <= 3", autoPublishGenerativeResponse: false }, dueDate: { value: 24, unit: "HOUR" } },
-          },
         ]}
         mcp={[
           { tool: "reviews__listReviews", args: { account_id: 4945323, awaiting_response: true, max_rating: 3 }, note: "Respect canRespond on each review before offering a reply." },
           { tool: "reviews__listReviewThemes", args: { account_id: 4945323 }, note: "Themes give the drafting agent context (e.g. 'running late' trending)." },
-          { tool: "actions__ListPendingActions", args: { parent: "accounts/4945323", action_types: ["REVIEWS__GENERATED_REVIEW_RESPONSE", "REVIEWS__AUTOPILOT_REVIEW_RESPONSE"] }, note: "Drafts waiting for approval in Action Center." },
-          { tool: "actions__GetActionDetails", args: { action_name: "accounts/4945323/actions/…" }, note: "The proposed reply text and its status." },
+          { tool: "reviews__getReview", args: { account_id: 4945323, review_id: 1774919600, response_attempt_name: "" }, note: "Confirms the reply published (detail.publishedResponse)." },
         ]}
         prompt="List Velvet Fern Salon & Spa reviews that still need a reply. Draft a reply to each one in our brand voice, using the review themes for context, and show me the 1–3 star drafts for approval first."
       />

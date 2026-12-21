@@ -9,8 +9,8 @@ const PROFILE_FIELDS = ["name", "description", "mainPhone", "hours", "websiteUrl
 
 const ASKS = [
   { n: 1, title: "Business info and listings", text: "Update name, address, phone, website or hours, add a holiday closure, and watch it go out", to: "business", state: "Knowledge Graph update → Google, Apple, Yelp" },
-  { n: 2, title: "Reviews end to end", text: "Review comes in → reply drafted → approved → posted", to: "reviews", state: "Inbox, AI draft, approval queue, workflow rules" },
-  { n: 3, title: "Review requests", text: "How Review Generation sends an ask after a visit", to: "requests", state: "Upload, agent, approve, send" },
+  { n: 2, title: "Reviews end to end", text: "Review comes in → reply drafted → approved → posted", to: "reviews", state: "Inbox, AI draft, approval queue, autopilot" },
+  { n: 3, title: "Review requests", text: "Ask after a visit, with the Yext review link", to: "requests", state: "Upload, agent, approve, messages to send" },
   { n: 4, title: "Scout", text: "Win rates on Google and AI, competitors, recommendation → fix", to: "scout", state: "Win rates, competitors, one-click fixes" },
   { n: 5, title: "Pages", text: "How far Pages goes with Scout, and what we'd build", to: "pages", state: "Page preview, schema, salon page plan" },
 ];
