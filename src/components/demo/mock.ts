@@ -167,17 +167,23 @@ function handle(op: string, p: any): Out {
       S.rules = [...S.rules.filter((r) => r.displayName !== body.displayName), { ...body, name: `accounts/${ACCOUNT}/workflowRules/${S.rules.length + 1}` }];
       return { status: 200, response: body, call: { method: "POST", path: "/workflowRules", body } };
     }
+    case "rules.delete": {
+      const id = String(p.ruleId).split("/").pop();
+      S.rules = S.rules.filter((r) => String(r.name).split("/").pop() !== id);
+      return { status: 200, response: {}, call: { method: "DELETE", path: `/workflowRules/${id}` } };
+    }
     case "genSettings.get":
-      return { status: 200, response: { maxContactFrequencyDays: 30, maxDailyEmails: 100 }, call: { method: "GET", path: "/reviews/settings/generation" } };
+      return { status: 200, response: { privacyPolicy: "https://www.velvetfernsalon.com/privacy", maxEmailsPerDay: null, maxTextsPerDay: null, reviewQuarantineDays: 7 }, call: { method: "GET", path: "/reviews/settings/generation" } };
     case "invites.list":
       return { status: 200, response: { reviewInvites: [...S.invites].reverse() }, call: { method: "GET", path: "/reviewinvites", query: { limit: "50" } } };
     case "invites.create": {
       const body = (p.invites || []).map((i: any) => ({ entity: { id: ENTITY }, ...i }));
-      body.forEach((b: any, k: number) => S.invites.push({ invitationUid: `inv-${Date.now()}-${k}`, firstName: b.firstName, lastName: b.lastName, contact: b.contact, status: "SENT", sent: new Date().toISOString() }));
-      return { status: 200, response: { invitations: body.length }, call: { method: "POST", path: "/reviewinvites", body } };
+      const out = body.map((b: any, k: number) => ({ ...b, invitationUid: `inv-${Date.now()}-${k}`, type: String(b.contact).includes("@") ? "EMAIL" : "SMS", status: "PENDING" }));
+      out.forEach((b: any) => S.invites.push({ ...b, status: "ACCEPTED", sent: new Date().toISOString() }));
+      return { status: 201, response: out, call: { method: "POST", path: "/reviewinvites", body } };
     }
     case "posts.list":
-      return { status: 200, response: { posts: S.posts }, call: { method: "GET", path: "/posts", query: { entityIds: ENTITY, limit: "50" } } };
+      return { status: 200, response: { posts: S.posts }, call: { method: "GET", path: "/posts", query: { entityIds: ENTITY } } };
     case "posts.generate":
       return { status: 200, response: { text: postText(p.textPrompt || "", p.tone || "friendly") }, call: { method: "POST", path: "/posts/generatePostText", body: { textPrompt: p.textPrompt, entityIds: [ENTITY], publishers: p.publishers, tone: p.tone } } };
     case "posts.create": {

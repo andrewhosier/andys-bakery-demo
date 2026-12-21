@@ -29,7 +29,7 @@ function ReviewRequests() {
       <header className="page-head">
         <div>
           <h1 className="page-title">Review requests</h1>
-          <p className="lede">Ask happy customers for a review after a visit. Upload a visits export, let the agent pick who to ask, approve, and send it with the salon's Yext review link.</p>
+          <p className="lede">Ask happy customers for a review after a visit. Upload a visits export, let the agent pick who to ask, approve, and Yext sends (or Meevo sends the review link).</p>
         </div>
       </header>
       <ReviewGen />

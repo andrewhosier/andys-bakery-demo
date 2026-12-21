@@ -1,6 +1,6 @@
 import * as React from "react";
-import { agent } from "./api";
-import { Banner, HowTo, SsoGap, Hint } from "./ui";
+import { agent, yext, resp } from "./api";
+import { Banner, HowTo, Hint, useAsync, fmtDate } from "./ui";
 import { useDemo } from "./context";
 
 type Decision = { row: number; firstName: string; lastName: string; contact: string; channel: string; send: boolean; reason: string; title: string };
@@ -59,6 +59,14 @@ export default function ReviewGen() {
   const [engine, setEngine] = React.useState("");
   const [busy, setBusy] = React.useState<string | null>(null);
   const [msg, setMsg] = React.useState<{ tone: "ok" | "err" | "info"; text: string } | null>(null);
+  const [via, setVia] = React.useState<"yext" | "meevo">("yext");
+  const [confirmSend, setConfirmSend] = React.useState(false);
+  const invites = useAsync(async () => {
+    const r = await yext("invites.list");
+    if (!r.ok) throw new Error(r.error || "Invites call failed");
+    const b = resp(r);
+    return (b?.reviewInvites || b?.invitations || []) as any[];
+  }, []);
   // The salon's Yext review link, read from the Knowledge Graph (GET /entities/{id}?fields=reviewGenerationUrl).
   const link = (entity?.reviewGenerationUrl as string) || "";
   const salon = entity?.name || "Velvet Fern Salon & Spa";
@@ -103,6 +111,21 @@ export default function ReviewGen() {
       ? `Hi ${d.firstName}, thanks for visiting ${salon}! ${d.title} We'd love a quick review: ${link || "[review link]"}`
       : `Hi ${d.firstName},\n\nThank you for visiting ${salon}. ${d.title} If you have a minute, we'd love to hear about it:\n${link || "[review link]"}\n\nThank you!`;
 
+  async function sendViaYext() {
+    setBusy("send");
+    const r = await yext("invites.create", {
+      invites: toSend.map((d) => ({ firstName: d.firstName, lastName: d.lastName, contact: d.contact, title: d.title, transactionId: `meevo-${Date.now()}-${d.row}` })),
+    });
+    setBusy(null);
+    setConfirmSend(false);
+    const results = (resp<any>(r) || []) as any[];
+    const rejected = Array.isArray(results) ? results.filter((x) => x.status === "REJECTED") : [];
+    if (!r.ok) setMsg({ tone: "err", text: r.error || "Invite call failed" });
+    else if (rejected.length) setMsg({ tone: "err", text: `Yext rejected ${rejected.length} of ${toSend.length}: ${rejected[0].details || "see the API calls drawer"}` });
+    else setMsg({ tone: "ok", text: `${toSend.length} invitation${toSend.length === 1 ? "" : "s"} accepted by Yext. It sends them from your review-generation templates.` });
+    setTimeout(invites.reload, 3000);
+  }
+
   const exportUrl = React.useMemo(() => {
     if (!toSend.length) return "";
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
@@ -115,7 +138,7 @@ export default function ReviewGen() {
       <section className="card" id="review-generation">
         <div className="card-head">
           <h2>Review requests after a visit<Hint id="gen.upload" /></h2>
-          <span className="muted small">Upload → agent decides → you approve → Meevo sends with the Yext review link</span>
+          <span className="muted small">Upload → agent decides → you approve → Yext (or Meevo) sends</span>
         </div>
         <div className="drop"
           onDragOver={(e) => e.preventDefault()}
@@ -155,43 +178,69 @@ export default function ReviewGen() {
                 </tbody>
               </table>
             </div>
-            <div className="row-left small muted">Ready to send<Hint id="gen.send" /></div>
-            <p className="small">Each request goes out from Meevo's own texting and email, with the salon's Yext review link. Reviews left through the link come back to Yext as first-party reviews and show up on the Reviews page.</p>
-            <ul className="list">
-              {toSend.map((d) => (
-                <li key={d.row}>
-                  <div className="row"><b>{d.firstName} {d.lastName}</b><span className="muted small">{d.channel} · {d.contact}</span></div>
-                  <pre className="msg small">{message(d)}</pre>
-                </li>
-              ))}
-            </ul>
-            {!link && <Banner tone="info">This location has no review link yet. Turn on first-party review collection in Yext to get one.</Banner>}
-            {exportUrl && <a className="btn" href={exportUrl} download="review-requests.csv">Download {toSend.length} message{toSend.length === 1 ? "" : "s"} for Meevo to send</a>}
+            <div className="row-left small muted">How to send<Hint id="gen.send" /></div>
+            <div className="seg">
+              <button className={via === "yext" ? "on" : ""} onClick={() => setVia("yext")}>Yext sends</button>
+              <button className={via === "meevo" ? "on" : ""} onClick={() => setVia("meevo")}>Meevo sends with the review link</button>
+            </div>
+            {via === "yext" ? (
+              <>
+                <p className="small">Yext emails or texts each client from your review-generation templates and tracks opens, clicks and reviews below.</p>
+                <label className="chk"><input id="confirm-send" type="checkbox" checked={confirmSend} onChange={(e) => setConfirmSend(e.target.checked)} /> I've checked this list. Send {toSend.length} review request{toSend.length === 1 ? "" : "s"} now</label>
+                <button className="btn" disabled={!confirmSend || !toSend.length || busy === "send"} onClick={sendViaYext}>{busy === "send" ? "Sending…" : `Send ${toSend.length} through Yext`}</button>
+              </>
+            ) : (
+              <>
+                <p className="small">Each request goes out from Meevo's own texting and email, with the salon's Yext review link. Reviews left through the link come back to Yext as first-party reviews and show up on the Reviews page.</p>
+                <ul className="list">
+                  {toSend.map((d) => (
+                    <li key={d.row}>
+                      <div className="row"><b>{d.firstName} {d.lastName}</b><span className="muted small">{d.channel} · {d.contact}</span></div>
+                      <pre className="msg small">{message(d)}</pre>
+                    </li>
+                  ))}
+                </ul>
+                {!link && <Banner tone="info">This location has no review link yet. Turn on first-party review collection in Yext to get one.</Banner>}
+                {exportUrl && <a className="btn" href={exportUrl} download="review-requests.csv">Download {toSend.length} message{toSend.length === 1 ? "" : "s"} for Meevo to send</a>}
+              </>
+            )}
           </>
         )}
         {msg && <Banner tone={msg.tone}>{msg.text}</Banner>}
 
-      </section>
+        <div className="row-left small muted top">Recent invitations<Hint id="gen.recent" /></div>
+        <details open>
+          <summary>Recent invitations in Yext ({invites.loading ? "…" : (invites.value || []).length})</summary>
+          {invites.error && <p className="muted small">{invites.error}</p>}
+          <ul className="list">
+            {(invites.value || []).slice(0, 15).map((iv: any) => (
+              <li key={iv.invitationUid || iv.id} className="row">
+                <span>{iv.firstName} {iv.lastName} <span className="muted small">{iv.type ? `${iv.type} · ` : ""}{iv.contact}</span></span>
+                <span className="muted small">{iv.status} {fmtDate(iv.sent || iv.requested || iv.created)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
 
-      <SsoGap items={[
-        { name: "Yext-sent review invitations", detail: "Yext emails or texts the client from its own templates, with opt-out handling and send limits.", where: "Reviews › Review Generation › Send invitations" },
-        { name: "Invitation templates and send settings", detail: "Email and SMS templates, sender details, delays and quotas.", where: "Reviews › Review Generation › Settings" },
-        { name: "Invitation tracking", detail: "Sent, opened, clicked and reviewed for each invitation. Once invitations are sent from the embedded screen, the MCP can read these totals (consumer_feedback__listReviewInvitations).", where: "Reviews › Review Generation › Invitations" },
-      ]} />
+      </section>
 
       <HowTo
         title="Build review requests yourself"
-        notes={<>Your review link is <code>{link || "reviewGenerationUrl on the entity"}</code>. For a salon, the cleanest trigger is Meevo's own “appointment completed” event: the agent picks who to ask, and Meevo's messaging sends the text or email with the link. The upload here stands in for that feed.</>}
+        notes={<>For a salon, the cleanest trigger is Meevo's own “appointment completed” event: the agent picks who to ask, then either Yext sends (<code>POST /reviewinvites</code>) or Meevo sends its own text or email with the review link <code>{link || "reviewGenerationUrl"}</code>. Yext only sends once a privacy policy is set in Review Generation settings; without one every invite comes back <code>REJECTED</code>. The upload here stands in for the appointment feed.</>}
         rest={[
-          { label: "Read the salon's review link", method: "GET", path: "/entities/AndyBK?fields=reviewGenerationUrl,firstPartyReviewPage" },
+          { label: "Check send settings (privacy policy, limits)", method: "GET", path: "/reviews/settings/generation" },
+          { label: "Yext sends the invitations", method: "POST", path: "/reviewinvites", body: [{ entity: { id: "AndyBK" }, firstName: "Maya", lastName: "Lopez", contact: "ahosier@yext.com", title: "How was your balayage with Jess?", transactionId: "meevo-48213" }] },
+          { label: "Track opens, clicks, reviews", method: "GET", path: "/reviewinvites?limit=50" },
+          { label: "Or read the review link for Meevo to send", method: "GET", path: "/entities/AndyBK?fields=reviewGenerationUrl,firstPartyReviewPage" },
           { label: "See the reviews that come back", method: "GET", path: "/reviews?publisherIds=FIRSTPARTY" },
         ]}
         mcp={[
           { tool: "entities__getEntity", args: { path: { entityId: "AndyBK", externalBusinessId: "5554655" }, query: { fields: "reviewGenerationUrl,firstPartyReviewPage" } }, note: "The same review link, for an agent." },
           { tool: "reviews__getReviewInvitationCandidates", args: { account_id: 4945323, entity_id: 2079187464 }, note: "Read-only: which entity to ask for, with Scout review benchmarks when Scout is on." },
-          { tool: "reviews__listReviews", args: { account_id: 4945323, min_rating: 1 }, note: "Reviews that arrived through the link." },
+          { tool: "consumer_feedback__listReviewInvitations", args: { business_id: 4945323, view: "SUMMARY" }, note: "Funnel totals: sent, opened, clicked, responded." },
+          { tool: "consumer_feedback__listReviewInvitations", args: { business_id: 4945323, view: "RECORDS" }, note: "One row per invitation." },
         ]}
-        prompt="Here is yesterday's appointment export. Decide who should get a review request (skip opt-outs, duplicates and anyone with an open complaint), write a personal message for each with our review link, and show me the list before anything is sent."
+        prompt="Here is yesterday's appointment export. Decide who should get a review request (skip opt-outs, duplicates and anyone with an open complaint), write a personal request title for each, and show me the list before anything is sent."
       />
     </>
   );

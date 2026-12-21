@@ -140,26 +140,43 @@ const OPS: Record<string, (p: Json) => Call> = {
     body: { content: str(p.content, 4000), visibility: "PUBLIC" },
     write: true,
   }),
-  // TEMPORARY access probes for the three features removed from the portal (read-only, plus a
-  // disabled test rule and invites limited to the demo owner's own contacts).
-  "probe.rules": () => ({ method: "GET", path: `/workflowRules` }),
-  "probe.genSettings": () => ({ method: "GET", path: `/reviews/settings/generation` }),
-  "probe.invites": () => ({ method: "GET", path: `/reviewinvites`, query: { limit: "10" } }),
-  "probe.ruleCreate": (p) => ({
-    method: "POST",
-    path: `/workflowRules`,
-    body: { displayName: "Demo test rule (disabled)", enabled: false, ruleType: "GENERATIVE_REVIEW_RESPONSE", domainConfiguration: { ruleApplication: "NEW_REVIEWS", autoPublishGenerativeResponse: false, filterCriteria: p.filterCriteria ? str(p.filterCriteria, 500) : undefined } },
-    write: true,
-  }),
-  "probe.invite": (p) => {
-    const contact = str(p.contact, 120);
-    if (!["ahosier@yext.com", "+19177243325"].includes(contact)) throw new Error("Test invites only go to the demo owner's own contacts");
-    return { method: "POST", path: `/reviewinvites`, body: [{ entity: { id: entityId() }, firstName: str(p.firstName, 60) || "Andy", lastName: "Test", contact, title: "How was your visit to Velvet Fern?" }], write: true };
+  "rules.list": () => ({ method: "GET", path: `/workflowRules` }),
+  // rule name looks like accounts/5554655/workflowRules/11549; the path takes the last part.
+  "rules.delete": (p) => ({ method: "DELETE", path: `/workflowRules/${id(String(p.ruleId).split("/").pop())}`, write: true }),
+  "rules.create": (p) => {
+    const ruleType = str(p.ruleType, 40);
+    if (!["REVIEW_RESPONSE", "AUTOMATIC_REVIEW_RESPONSE", "GENERATIVE_REVIEW_RESPONSE"].includes(ruleType)) throw new Error("Bad ruleType");
+    const body: Json = {
+      displayName: str(p.displayName, 120),
+      enabled: p.enabled !== false,
+      ruleType,
+      domainConfiguration: {
+        filterCriteria: p.filterCriteria ? str(p.filterCriteria, 1000) : undefined,
+        ruleApplication: str(p.ruleApplication, 40) || "NEW_REVIEWS",
+        autoPublishGenerativeResponse: !!p.autoPublishGenerativeResponse,
+      },
+    };
+    if (p.assignee) body.assignee = str(p.assignee, 200);
+    if (p.dueHours) body.dueDate = { value: num(p.dueHours), unit: "HOUR" };
+    return { method: "POST", path: `/workflowRules`, body, write: true };
   },
 
-  // Review workflow rules, review-generation settings and review invitations are not here:
-  // the API returns "App does not have access to this endpoint" for them, so the portal
-  // embeds those Yext screens with SSO instead.
+  // ---------- Review generation ----------
+  "genSettings.get": () => ({ method: "GET", path: `/reviews/settings/generation` }),
+  "invites.list": () => ({ method: "GET", path: `/reviewinvites`, query: { limit: "50" } }),
+  "invites.create": (p) => {
+    const rows = Array.isArray(p.invites) ? p.invites.slice(0, 25) : [];
+    if (!rows.length) throw new Error("No invites supplied");
+    const body = rows.map((r: Json) => ({
+      entity: { id: entityId() },
+      firstName: str(r.firstName, 60),
+      lastName: str(r.lastName, 60) || "-",
+      contact: str(r.contact, 120),
+      title: r.title ? str(r.title, 200) : undefined,
+      transactionId: r.transactionId ? str(r.transactionId, 80) : undefined,
+    }));
+    return { method: "POST", path: `/reviewinvites`, body, write: true };
+  },
 
   // ---------- Social ----------
   "posts.list": () => ({ method: "GET", path: `/posts`, query: { entityIds: entityId() } }),
