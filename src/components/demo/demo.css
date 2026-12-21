@@ -464,3 +464,12 @@ h2 .hint { margin-left: 10px; }
 }
 
 .msg { white-space: pre-wrap; background: var(--sp-cream); border-radius: 10px; padding: 10px 12px; margin: 6px 0 0; font-family: inherit; }
+
+/* Pages + Scout */
+.loop { list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 0; margin: 4px 0 0; }
+.loop li { counter-increment: s; position: relative; background: var(--sp-cream); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.loop li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--sp-grad); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.loop li:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--sp-muted); font-weight: 700; }
+@media (max-width: 1040px) { .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); } .loop li::after { display: none; } }
+.steps { padding-left: 20px; margin: 0; display: grid; gap: 10px; }
+.steps li { line-height: 1.5; }

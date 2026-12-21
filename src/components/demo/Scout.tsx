@@ -101,7 +101,7 @@ const RECS: Rec[] = [
   { id: "page", group: "High impact", title: "Add a spa services page", why: "You rank #9 for “day spa kingston”. The #1 result has a page just for spa services.", fix: { kind: "go", to: "pages", label: "Plan it in Pages" } },
 ];
 
-const FAQS = [
+export const FAQS = [
   { question: "Do you offer balayage and color correction?", answer: "Yes. Our color specialists offer balayage, highlights and color correction. Book a free consultation online first." },
   { question: "Do you take walk-ins?", answer: "We welcome walk-ins for nails and brows when a technician is free. Hair services are by appointment." },
   { question: "Do you do bridal hair and makeup?", answer: "Yes. We offer bridal trials and on-site wedding-day styling for the whole party." },
