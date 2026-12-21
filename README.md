@@ -34,7 +34,7 @@ For local dev, put the same names in `.env` (not committed) and run `npm run dev
 
 ## Demo data and live data
 
-The portal opens in **demo data** mode: every section runs on built-in Andy's Bakery data (`src/components/demo/mock.ts`), and every action works end to end (save hours, reply to and approve reviews, create workflow rules, send review requests, publish posts, apply Scout fixes). Nothing is sent to Yext, but the **API calls** drawer shows the exact REST request each action would send.
+The portal opens in **demo data** mode: every section runs on built-in Velvet Fern Salon & Spa data (`src/components/demo/mock.ts`), and every action works end to end (save hours, reply to and approve reviews, create workflow rules, send review requests, publish posts, apply Scout fixes). Nothing is sent to Yext, but the **API calls** drawer shows the exact REST request each action would send.
 
 To run against the real account, add `YEXT_API_KEY` to the site's environment variables, redeploy, then choose **Live Yext** in the API calls drawer.
 
