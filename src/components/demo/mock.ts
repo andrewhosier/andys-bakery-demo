@@ -90,9 +90,9 @@ function seed() {
     ] as any[],
     rules: [] as any[],
     invites: [
-      { invitationUid: "inv-1", firstName: "Chris", lastName: "Wall", contact: "chris.wall@example.com", status: "REVIEWED", sent: iso(daysAgo(5)) },
-      { invitationUid: "inv-2", firstName: "Nina", lastName: "Ortiz", contact: "+18455550110", status: "CLICKED", sent: iso(daysAgo(4)) },
-      { invitationUid: "inv-3", firstName: "Ben", lastName: "Sato", contact: "ben.sato@example.com", status: "OPENED", sent: iso(daysAgo(3)) },
+      { invitationUid: "inv-1", firstName: "Chris", lastName: "Wall", contact: "ahosier@yext.com", status: "REVIEWED", sent: iso(daysAgo(5)) },
+      { invitationUid: "inv-2", firstName: "Nina", lastName: "Ortiz", contact: "+19177243325", status: "CLICKED", sent: iso(daysAgo(4)) },
+      { invitationUid: "inv-3", firstName: "Ben", lastName: "Sato", contact: "ahosier@yext.com", status: "OPENED", sent: iso(daysAgo(3)) },
     ] as any[],
     posts: [
       { postId: "p1", publishers: ["FIRSTPARTY"], text: "Holiday glow-ups are booking fast! Reserve your blowout, gloss or gel manicure before December 24 and walk into every party feeling your best.", photoUrls: [PHOTOS[0]], postDate: iso(daysAgo(3, 14)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },

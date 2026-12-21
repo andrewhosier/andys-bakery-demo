@@ -39,16 +39,16 @@ function isoDaysAgo(n: number) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// Sample file uses reserved example.com addresses so nothing real can be emailed.
+// Sample file: every contact is the demo owner's own email or mobile, so test sends only reach them.
 const SAMPLE = [
   "first_name,last_name,email,phone,visit_date,service,staff,opt_out,notes",
-  `Maya,Lopez,maya.lopez@example.com,,${isoDaysAgo(1)},Balayage,Jess,no,`,
-  `Sam,Okafor,,(845) 555-0142,${isoDaysAgo(2)},Blowout,Priya,no,`,
-  `Jo,Reed,jo.reed@example.com,,${isoDaysAgo(3)},Gel manicure,,yes,`,
-  `Lee,Chen,lee.chen@example.com,,${isoDaysAgo(40)},Haircut,Jess,no,`,
-  `Ana,Silva,ana@example,,${isoDaysAgo(2)},Pedicure,,no,`,
-  `Maya,Lopez,maya.lopez@example.com,,${isoDaysAgo(1)},Brow tint,,no,`,
-  `Tom,Hart,tom.hart@example.com,,${isoDaysAgo(1)},Bridal trial,Jess,no,"Unhappy - color too warm, manager to call"`,
+  `Maya,Lopez,ahosier@yext.com,,${isoDaysAgo(1)},Balayage,Jess,no,`,
+  `Sam,Okafor,,9177243325,${isoDaysAgo(2)},Blowout,Priya,no,`,
+  `Jo,Reed,ahosier@yext.com,,${isoDaysAgo(3)},Gel manicure,,yes,`,
+  `Lee,Chen,,9177243325,${isoDaysAgo(40)},Haircut,Jess,no,`,
+  `Ana,Silva,,,${isoDaysAgo(2)},Pedicure,,no,`,
+  `Maya,Lopez,ahosier@yext.com,,${isoDaysAgo(1)},Brow tint,,no,`,
+  `Tom,Hart,,9177243325,${isoDaysAgo(1)},Bridal trial,Jess,no,"Unhappy - color too warm, manager to call"`,
 ].join("\n");
 
 export default function ReviewGen() {
@@ -189,7 +189,7 @@ export default function ReviewGen() {
         notes={<>Your review link is <code>{entity?.reviewGenerationUrl || "reviewGenerationUrl on the entity"}</code>. For a salon, the cleanest trigger is the booking system's “appointment completed” webhook calling your agent, which then calls <code>POST /reviewinvites</code>. The upload here stands in for that feed.</>}
         rest={[
           { label: "Read send rules and templates", method: "GET", path: "/reviews/settings/generation" },
-          { label: "Send invitations", method: "POST", path: "/reviewinvites", body: [{ entity: { id: "AndyBK" }, firstName: "Maya", lastName: "Lopez", contact: "maya@example.com", title: "How was your balayage with Jess?", transactionId: "pos-48213" }] },
+          { label: "Send invitations", method: "POST", path: "/reviewinvites", body: [{ entity: { id: "AndyBK" }, firstName: "Maya", lastName: "Lopez", contact: "ahosier@yext.com", title: "How was your balayage with Jess?", transactionId: "pos-48213" }] },
           { label: "Track opens, clicks, reviews", method: "GET", path: "/reviewinvites?limit=50" },
         ]}
         mcp={[

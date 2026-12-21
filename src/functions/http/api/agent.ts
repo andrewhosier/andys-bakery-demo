@@ -61,11 +61,11 @@ function plan(rows: Row[], today: Date): Decision[] {
     if (!firstName) { send = false; reason = "No first name"; }
     else if (optOut) { send = false; reason = "Opted out of contact"; }
     else if (channel === "NONE") { send = false; reason = email ? `“${email}” isn't a valid email` : "No email or mobile"; }
-    else if (seen.has(key)) { send = false; reason = "Duplicate contact in this file"; }
     else if (notes && COMPLAINT.test(notes)) { send = false; reason = "Open complaint in notes: route to the manager, don't ask for a review"; }
     else if (ageDays !== null && ageDays > 14) { send = false; reason = `Visit was ${ageDays} days ago (limit 14)`; }
     else if (ageDays !== null && ageDays < 0) { send = false; reason = "Visit date is in the future"; }
-    if (contact) seen.add(key);
+    else if (seen.has(key)) { send = false; reason = "Already getting a request from this file (one per person)"; }
+    if (send) seen.add(key);
 
     const title = service ? `How was your ${service.toLowerCase()}${staff ? ` with ${staff}` : ""}?` : "How was your visit?";
     return { row: i + 1, firstName, lastName, contact, channel, send, reason, title };

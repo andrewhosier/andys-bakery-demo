@@ -116,7 +116,8 @@ const OPS: Record<string, (p: Json) => Call> = {
   }),
 
   // ---------- Reviews ----------
-  "reviews.list": (p) => ({ method: "GET", path: `/reviews`, query: { limit: "50", pageToken: p.pageToken ? str(p.pageToken, 500) : undefined } }),
+  // First-party reviews only, so the portal (and Autopilot) can never reply to a Google or Yelp review in this demo.
+  "reviews.list": (p) => ({ method: "GET", path: `/reviews`, query: { limit: "50", publisherIds: "FIRSTPARTY", pageToken: p.pageToken ? str(p.pageToken, 500) : undefined } }),
   "review.get": (p) => ({ method: "GET", path: `/reviews/${id(p.reviewId)}` }),
   // Creates an External First Party review: used to simulate "a new review comes in".
   "review.create": (p) => ({
