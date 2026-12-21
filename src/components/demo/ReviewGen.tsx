@@ -42,13 +42,13 @@ function isoDaysAgo(n: number) {
 // Sample file uses reserved example.com addresses so nothing real can be emailed.
 const SAMPLE = [
   "first_name,last_name,email,phone,visit_date,service,staff,opt_out,notes",
-  `Maya,Lopez,maya.lopez@example.com,,${isoDaysAgo(1)},Custom birthday cake,Andy,no,`,
-  `Sam,Okafor,,(845) 555-0142,${isoDaysAgo(2)},Weekend brunch,Priya,no,`,
-  `Jo,Reed,jo.reed@example.com,,${isoDaysAgo(3)},Sourdough loaf,,yes,`,
-  `Lee,Chen,lee.chen@example.com,,${isoDaysAgo(40)},Croissants,Andy,no,`,
-  `Ana,Silva,ana@example,,${isoDaysAgo(2)},Cupcakes,,no,`,
-  `Maya,Lopez,maya.lopez@example.com,,${isoDaysAgo(1)},Coffee,,no,`,
-  `Tom,Hart,tom.hart@example.com,,${isoDaysAgo(1)},Wedding cake tasting,Andy,no,"Unhappy - cake order was late, manager to call"`,
+  `Maya,Lopez,maya.lopez@example.com,,${isoDaysAgo(1)},Balayage,Jess,no,`,
+  `Sam,Okafor,,(845) 555-0142,${isoDaysAgo(2)},Blowout,Priya,no,`,
+  `Jo,Reed,jo.reed@example.com,,${isoDaysAgo(3)},Gel manicure,,yes,`,
+  `Lee,Chen,lee.chen@example.com,,${isoDaysAgo(40)},Haircut,Jess,no,`,
+  `Ana,Silva,ana@example,,${isoDaysAgo(2)},Pedicure,,no,`,
+  `Maya,Lopez,maya.lopez@example.com,,${isoDaysAgo(1)},Brow tint,,no,`,
+  `Tom,Hart,tom.hart@example.com,,${isoDaysAgo(1)},Bridal trial,Jess,no,"Unhappy - color too warm, manager to call"`,
 ].join("\n");
 
 export default function ReviewGen() {
@@ -93,7 +93,7 @@ export default function ReviewGen() {
 
   async function runAgent() {
     setBusy("agent");
-    const out = await agent<{ plan: Decision[]; note?: string }>("plan-invites", { rows, businessName: entity?.name || "Andy's Bakery" });
+    const out = await agent<{ plan: Decision[]; note?: string }>("plan-invites", { rows, businessName: entity?.name || "Velvet Fern Salon & Spa" });
     setBusy(null);
     if (out.error || !out.plan) return setMsg({ tone: "err", text: out.error || "Agent returned no plan" });
     setPlan(out.plan);
@@ -187,7 +187,7 @@ export default function ReviewGen() {
         notes={<>Your review link is <code>{entity?.reviewGenerationUrl || "reviewGenerationUrl on the entity"}</code>. For a salon, the cleanest trigger is the booking system's “appointment completed” webhook calling your agent, which then calls <code>POST /reviewinvites</code>. The upload here stands in for that feed.</>}
         rest={[
           { label: "Read send rules and templates", method: "GET", path: "/reviews/settings/generation" },
-          { label: "Send invitations", method: "POST", path: "/reviewinvites", body: [{ entity: { id: "AndyBK" }, firstName: "Maya", lastName: "Lopez", contact: "maya@example.com", title: "How was your custom birthday cake with Andy?", transactionId: "pos-48213" }] },
+          { label: "Send invitations", method: "POST", path: "/reviewinvites", body: [{ entity: { id: "AndyBK" }, firstName: "Maya", lastName: "Lopez", contact: "maya@example.com", title: "How was your balayage with Jess?", transactionId: "pos-48213" }] },
           { label: "Track opens, clicks, reviews", method: "GET", path: "/reviewinvites?limit=50" },
         ]}
         mcp={[

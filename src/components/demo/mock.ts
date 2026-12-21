@@ -19,53 +19,56 @@ const daysAgo = (n: number, h = 10) => {
 const iso = (ms: number) => new Date(ms).toISOString();
 
 const PHOTOS = [
-  "https://a.mktgcdn.com/p/NRQeojrK58r0OjnC9q97lSRG-K3Yv_-C1pleqgKWKhg/422x388.png",
-  "https://a.mktgcdn.com/p/2D_IAsR3-9g7yqTwmq--jdwmjeFnb5jaJ4S_o5NmbEs/390x358.png",
-  "https://a.mktgcdn.com/p/2dgzscHBNCJupHodJYmmDsPko0sfoOjBNxEBec4_dzQ/372x364.png",
-  "https://a.mktgcdn.com/p/Ba7qJI_gbChTnc9rsBM9CzzhXo6fKJcAtCRgCAmfEts/359x385.png",
-  "https://a.mktgcdn.com/p/aq6sU4ndCSMIGT721WpfErhd7Rn4Fn8JG18i2nXqUjY/357x365.png",
+  "https://a.mktgcdn.com/p/E3DqPQqyRlfn4Cg0sgIJv5EYvlMAJoSQpzm2aBWw3ZI/1200x833.jpg",
+  "https://a.mktgcdn.com/p/FfhftlBeqdz6ZpI8n83Xfruz2waZx9rjllMFaEWRyD4/619x929.jpg",
+  "https://a.mktgcdn.com/p/b9GwzykFE4MoIJOM_5WHLK-hvyThS_KO2FIPHHw04T4/1200x800.jpg",
+  "https://a.mktgcdn.com/p/FQIn--m5mDN0_kYDN3vZynrQ3jfA1dGoiaHvRVd7jqc/1200x800.jpg",
+  "https://a.mktgcdn.com/p/7y7vr73uDpNgJfmhfTx7zYTVUn7WD1grz-bkFzL63sk/563x1000.jpg",
 ];
+const LOGO = "https://a.mktgcdn.com/p/oCH_caxkrIw2bFhnwpcukJvmCGqN58hlEoSLoxdzoyM/800x800.png";
+const SITE = "https://www.velvetfernsalon.com";
 const day = (s: string, e: string) => ({ openIntervals: [{ start: s, end: e }] });
 
 function seed() {
   const y = new Date().getFullYear();
   return {
     entity: {
-      name: "Andy's Bakery",
+      name: "Velvet Fern Salon & Spa",
       address: { line1: "1 Rodney Street", city: "Kingston", region: "NY", postalCode: "12401", countryCode: "US" },
       addressHidden: false,
       closed: false,
       description:
-        "Andy's Bakery is a neighborhood bakery in Kingston, NY, baking fresh bread, croissants, pies, cupcakes and custom celebration cakes every morning. Order ahead for pickup or delivery, book a table for weekend brunch, and join our rewards program to earn treats on every visit.",
+        "Velvet Fern Salon & Spa is a full-service beauty salon in Kingston, NY. Our stylists specialize in balayage, color correction, precision cuts and blowouts, alongside manicures, pedicures, facials and brow and lash services. Book online, join our loyalty program, and treat yourself to a calm, plant-filled studio with Hudson Valley hospitality.",
       mainPhone: "+19177249988",
-      emails: ["andy@andybakery.com"],
-      websiteUrl: { url: "http://www.andybakery.com" },
-      menuUrl: { url: "http://www.andybakery.com/menu" },
-      orderUrl: { url: "http://www.andybakery.com/order" },
-      reservationUrl: { url: "http://www.andybakery.com/reservation" },
-      facebookPageUrl: "https://www.facebook.com/andysartisanbread/",
-      instagramHandle: "andybakery",
-      logo: { image: { url: "https://a.mktgcdn.com/p/FCbOVbvXoyeo1JDzv2A5u9d3XwhiyhO2nLBP8ZYm4fw/316x316.png" } },
+      emails: ["hello@velvetfernsalon.com"],
+      websiteUrl: { url: SITE },
+      menuUrl: { url: `${SITE}/services` },
+      orderUrl: { url: `${SITE}/gift-cards` },
+      reservationUrl: { url: `${SITE}/book` },
+      facebookPageUrl: "https://www.facebook.com/velvetfernsalon",
+      instagramHandle: "velvetfernsalon",
+      twitterHandle: "velvetfernsalon",
+      logo: { image: { url: LOGO } },
       photoGallery: PHOTOS.map((url) => ({ image: { url } })),
-      categories: { yext: ["1161", "1081"] },
-      paymentOptions: ["VISA", "MASTERCARD", "APPLEPAY", "CASH"],
-      products: ["Bread", "Cakes", "Buns"],
-      services: [],
-      priceRange: "ONE",
+      categories: { yext: ["603", "2113", "613", "609"] },
+      paymentOptions: ["VISA", "MASTERCARD", "AMERICANEXPRESS", "APPLEPAY", "CASH"],
+      products: ["Professional hair care", "Skin care", "Gift cards"],
+      services: ["Haircuts and styling", "Balayage and hair color", "Blowouts", "Manicures and pedicures", "Facials and brow and lash services"],
+      priceRange: "TWO",
       yextDisplayCoordinate: { latitude: 41.909479, longitude: -74.0047268 },
       reviewGenerationUrl: "https://www.leavefeedback.app/tp/MlDb3Xm",
       hours: {
-        monday: day("07:00", "18:00"),
-        tuesday: day("07:00", "18:00"),
-        wednesday: day("07:00", "18:00"),
-        thursday: day("07:00", "18:00"),
-        friday: day("07:00", "19:00"),
-        saturday: day("08:00", "19:00"),
-        sunday: day("08:00", "15:00"),
+        monday: { isClosed: true },
+        tuesday: day("09:00", "19:00"),
+        wednesday: day("09:00", "19:00"),
+        thursday: day("09:00", "20:00"),
+        friday: day("09:00", "20:00"),
+        saturday: day("08:00", "17:00"),
+        sunday: day("10:00", "16:00"),
         holidayHours: [{ date: `${y}-12-25`, isClosed: true }],
       },
       frequentlyAskedQuestions: [] as { question: string; answer: string }[],
-      meta: { id: ENTITY, uid: "2079187464", accountId: ACCOUNT, timestamp: iso(daysAgo(1, 9)), entityType: "location" },
+      meta: { id: ENTITY, uid: "2079187464", accountId: ACCOUNT, timestamp: iso(daysAgo(0, 10)), entityType: "location" },
     } as any,
     listings: [
       ["GOOGLEMYBUSINESS", "LIVE"], ["APPLE", "LIVE"], ["YELP", "LIVE"], ["FACEBOOK", "LIVE"], ["BING", "LIVE"],
@@ -76,14 +79,14 @@ function seed() {
       ["MERCHANTCIRCLE", "LIVE"], ["BETTERBUSINESSBUREAU", "OPTED_OUT"],
     ].map(([publisherId, status]) => ({ publisherId, status, locationId: ENTITY, statusDetails: status === "WAITING_ON_CUSTOMER" ? [{ unavailableReasonType: "Approve the proposed match" }] : [] })) as any[],
     reviews: [
-      { id: 1693326995, rating: 5, authorName: "Peter G", content: "Love this shop!!!!", publisherId: "FIRSTPARTY", publisherDate: daysAgo(2, 16) },
-      { id: 1693326708, rating: 1, authorName: "Petunia D", content: "Service wasn't the best; the wizard dropped a cake on my head.", publisherId: "FIRSTPARTY", publisherDate: daysAgo(2, 15) },
-      { id: 1693326339, rating: 3, authorName: "Kate S", content: "Was ok, but I'd like more bread options", publisherId: "GOOGLEMYBUSINESS", publisherDate: daysAgo(3, 11) },
-      { id: 1693326117, rating: 5, authorName: "John N", content: "Amazing Bakery, great buns!", publisherId: "GOOGLEMYBUSINESS", publisherDate: daysAgo(4, 9) },
-      { id: 1693325001, rating: 4, authorName: "Rosa M", content: "Best sourdough in Kingston. A little pricey but worth it.", publisherId: "YELP", publisherDate: daysAgo(6, 12), comments: [{ id: 91, authorRole: "BUSINESS_OWNER", content: "Thanks Rosa! Our sourdough takes 36 hours, so we're glad you think it's worth it." }] },
-      { id: 1693325002, rating: 5, authorName: "Dev P", content: "Ordered a custom birthday cake and it was perfect. Kids loved it.", publisherId: "FACEBOOK", publisherDate: daysAgo(9, 18), comments: [{ id: 92, authorRole: "BUSINESS_OWNER", content: "Happy birthday to your little one, Dev! Thanks for choosing us." }] },
-      { id: 1693325003, rating: 2, authorName: "Mark T", content: "Waited 20 minutes for a coffee on Saturday morning.", publisherId: "GOOGLEMYBUSINESS", publisherDate: daysAgo(12, 10), comments: [{ id: 93, authorRole: "BUSINESS_OWNER", content: "Sorry Mark, Saturday mornings got busier than we planned for. We've added a second barista." }] },
-      { id: 1693325004, rating: 5, authorName: "Lena K", content: "The almond croissants are unreal.", publisherId: "FIRSTPARTY", publisherDate: daysAgo(15, 8), comments: [{ id: 94, authorRole: "BUSINESS_OWNER", content: "Thank you Lena! They're a weekend favourite." }] },
+      { id: 1693326995, rating: 5, authorName: "Peter G", content: "Love this salon!!!! Jess nailed my balayage.", publisherId: "FIRSTPARTY", publisherDate: daysAgo(2, 16) },
+      { id: 1693326708, rating: 1, authorName: "Petunia D", content: "Waited 40 minutes past my appointment and nobody told me why.", publisherId: "FIRSTPARTY", publisherDate: daysAgo(2, 15) },
+      { id: 1693326339, rating: 3, authorName: "Kate S", content: "Cut was fine, but I'd like more evening appointments.", publisherId: "GOOGLEMYBUSINESS", publisherDate: daysAgo(3, 11) },
+      { id: 1693326117, rating: 5, authorName: "John N", content: "Best gel manicure in Kingston, it lasted three weeks.", publisherId: "GOOGLEMYBUSINESS", publisherDate: daysAgo(4, 9) },
+      { id: 1693325001, rating: 4, authorName: "Rosa M", content: "Beautiful color work. A little pricey but worth it.", publisherId: "YELP", publisherDate: daysAgo(6, 12), comments: [{ id: 91, authorRole: "BUSINESS_OWNER", content: "Thanks Rosa! Custom color takes time, so we're glad you think it's worth it." }] },
+      { id: 1693325002, rating: 5, authorName: "Dev P", content: "Booked the whole bridal party. Everyone looked incredible.", publisherId: "FACEBOOK", publisherDate: daysAgo(9, 18), comments: [{ id: 92, authorRole: "BUSINESS_OWNER", content: "Congratulations, Dev! It was a joy to be part of the day." }] },
+      { id: 1693325003, rating: 2, authorName: "Mark T", content: "Front desk double-booked my Saturday blowout.", publisherId: "GOOGLEMYBUSINESS", publisherDate: daysAgo(12, 10), comments: [{ id: 93, authorRole: "BUSINESS_OWNER", content: "Sorry Mark, that shouldn't happen. We've moved to online booking so it can't happen again." }] },
+      { id: 1693325004, rating: 5, authorName: "Lena K", content: "The scalp facial is unreal. So relaxing.", publisherId: "FIRSTPARTY", publisherDate: daysAgo(15, 8), comments: [{ id: 94, authorRole: "BUSINESS_OWNER", content: "Thank you Lena! It's quickly become a client favourite." }] },
     ] as any[],
     rules: [] as any[],
     invites: [
@@ -92,10 +95,10 @@ function seed() {
       { invitationUid: "inv-3", firstName: "Ben", lastName: "Sato", contact: "ben.sato@example.com", status: "OPENED", sent: iso(daysAgo(3)) },
     ] as any[],
     posts: [
-      { postId: "p1", publishers: ["FIRSTPARTY"], text: "Fresh from the oven and ready to make your day! Our bread is baked every morning with the finest ingredients. Perfectly crusty on the outside, soft on the inside.", photoUrls: [PHOTOS[0]], postDate: iso(daysAgo(3, 14)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },
-      { postId: "p2", publishers: ["GOOGLEMYBUSINESS"], text: "Craving something sweet? Swing by Andy's Bakery for the freshest, most delicious baked goods in town. From pastries to artisan bread, we've got something for everyone.", photoUrls: [PHOTOS[1]], postDate: iso(daysAgo(8, 13)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },
-      { postId: "p3", publishers: ["INSTAGRAM"], text: "Rise and shine, bread lovers! There's nothing quite like the aroma of freshly baked bread to start your day off right.", photoUrls: [PHOTOS[2]], postDate: iso(daysAgo(12, 9)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },
-      { postId: "p4", publishers: ["FACEBOOK"], text: "Holiday pie orders are open! Apple, pecan and pumpkin, ready for pickup from Dec 22.", photoUrls: [PHOTOS[3]], postDate: iso(daysAgo(16, 11)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },
+      { postId: "p1", publishers: ["FIRSTPARTY"], text: "Holiday glow-ups are booking fast! Reserve your blowout, gloss or gel manicure before December 24 and walk into every party feeling your best.", photoUrls: [PHOTOS[0]], postDate: iso(daysAgo(3, 14)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },
+      { postId: "p2", publishers: ["GOOGLEMYBUSINESS"], text: "Thinking about going lighter for the new year? Our color team specializes in soft, low-maintenance balayage. Book a free consultation online.", photoUrls: [PHOTOS[1]], postDate: iso(daysAgo(8, 13)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },
+      { postId: "p3", publishers: ["INSTAGRAM"], text: "Fresh set, fresh mood. Gel manicures that last up to three weeks, now with walk-in slots Thursday to Saturday.", photoUrls: [PHOTOS[2]], postDate: iso(daysAgo(12, 9)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },
+      { postId: "p4", publishers: ["FACEBOOK"], text: "Gift cards are back for the holidays: give a facial, a blowout or a full day of pampering. Buy online and print at home.", photoUrls: [PHOTOS[3]], postDate: iso(daysAgo(16, 11)), entityPosts: [{ status: { status: "POST_SUCCEEDED" } }] },
     ] as any[],
   };
 }
@@ -110,16 +113,16 @@ type Out = { status: number; response: unknown; call: Call };
 
 function reply(rating: number, name: string, content: string, business: string) {
   const first = (name || "there").split(" ")[0];
-  const topic = /\b(croissant|bread|sourdough|bun|cake|pie|coffee|brunch|cupcake)s?\b/i.exec(content)?.[0]?.toLowerCase();
+  const topic = /\b(balayage|color|cut|haircut|blowout|manicure|pedicure|facial|brow|lash|toner|appointment)s?\b/i.exec(content)?.[0]?.toLowerCase();
   if (rating >= 4) return `Thank you so much, ${first}! We're thrilled you enjoyed ${topic ? `the ${topic}` : "your visit"}. See you again soon at ${business}.`;
-  if (rating === 3) return `Thanks for the honest feedback, ${first}. ${topic ? `We hear you on the ${topic}, and ` : ""}we're always working to improve. Ask for Andy next time you're in and tell us what would make it five stars.`;
-  return `${first}, we're so sorry about your visit. That's not the experience we want anyone to have at ${business}. Please email andy@andybakery.com so we can make it right.`;
+  if (rating === 3) return `Thanks for the honest feedback, ${first}. ${topic ? `We hear you on the ${topic}, and ` : ""}we're always working to improve. Ask for our salon manager next time you're in and tell us what would make it five stars.`;
+  return `${first}, we're so sorry about your visit. That's not the experience we want anyone to have at ${business}. Please email hello@velvetfernsalon.com so our manager can make it right.`;
 }
 
 function postText(prompt: string, tone: string) {
   const p = prompt.replace(/\s+/g, " ").trim().replace(/\.$/, "");
-  const open = tone === "playful" ? "Psst, bread lovers!" : tone === "professional" ? "An update from Andy's Bakery:" : tone === "luxurious" ? "Something special is waiting at Andy's Bakery." : "Hello, Kingston!";
-  return `${open} ${p}. Come see us at 1 Rodney Street, or order ahead at andybakery.com.`;
+  const open = tone === "playful" ? "Psst, Kingston!" : tone === "professional" ? "An update from Velvet Fern Salon & Spa:" : tone === "luxurious" ? "Something special is waiting at Velvet Fern." : "Hello, Kingston!";
+  return `${open} ${p}. Book online at velvetfernsalon.com or call (917) 724-9988.`;
 }
 
 function handle(op: string, p: any): Out {

@@ -1,6 +1,6 @@
-# Meevo Marketing: Andy's Bakery portal on Yext
+# Meevo Marketing: demo salon portal on Yext
 
-This repo is the **Meevo Marketing** partner portal for Andy's Bakery, served at the site root on Yext Pages. It covers the five things Nick asked for (Listings, Reviews end to end, Review requests, Scout, Pages), plus a Home dashboard and Social. Each section makes real Management API calls through Pages serverless functions, and has a **Build it yourself** panel showing the same feature as REST calls (with cURL) and as Yext MCP tool calls.
+This repo is the **Meevo Marketing** partner portal for the demo salon Velvet Fern Salon & Spa (entity AndyBK in the Andy's Bakery test account), served at the site root on Yext Pages. It covers the five things Nick asked for (Listings, Reviews end to end, Review requests, Scout, Pages), plus a Home dashboard and Social. Each section makes real Management API calls through Pages serverless functions, and has a **Build it yourself** panel showing the same feature as REST calls (with cURL) and as Yext MCP tool calls.
 
 ## What's in the repo
 

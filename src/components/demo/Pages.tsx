@@ -18,7 +18,7 @@ function schemaFor(e: any) {
   );
   const out: any = {
     "@context": "https://schema.org",
-    "@type": "Bakery",
+    "@type": "BeautySalon",
     name: e.name,
     description: e.description,
     telephone: e.mainPhone,

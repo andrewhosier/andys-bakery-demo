@@ -4,17 +4,17 @@ import { HowTo, Stat } from "./ui";
 import { useDemo } from "./context";
 
 // ---------------- SAMPLE DATA ----------------
-// Scout is not configured on the Andy's Bakery test account (Brand Scout onboarding
+// Scout is not configured on the test account (Brand Scout onboarding
 // status: "unconfigured"), so everything in this file is invented for the demo.
 // Competitor names are fictional. Each block notes the MCP tool that returns the real thing.
 
-const KEYWORDS = ["bakery near me", "custom cakes kingston ny", "best croissant kingston", "weekend brunch kingston"];
+const KEYWORDS = ["hair salon near me", "balayage kingston ny", "best nail salon kingston", "day spa kingston"];
 const COMPETITORS = [
-  { name: "Andy's Bakery", you: true, rank: [4, 2, 6, 9], ai: [38, 61, 22, 12], rating: 4.6, reviews: 214, replyRate: 0.42 },
-  { name: "Rondout Crumb Co.", rank: [1, 5, 2, 3], ai: [71, 33, 64, 40], rating: 4.8, reviews: 512, replyRate: 0.91 },
-  { name: "Stockade Sweets", rank: [2, 1, 4, 6], ai: [55, 70, 31, 18], rating: 4.7, reviews: 388, replyRate: 0.77 },
-  { name: "Hudson Hearth Bread", rank: [3, 7, 1, 11], ai: [49, 12, 58, 9], rating: 4.5, reviews: 301, replyRate: 0.35 },
-  { name: "Uptown Oven", rank: [6, 9, 8, 1], ai: [20, 8, 15, 66], rating: 4.4, reviews: 176, replyRate: 0.6 },
+  { name: "Velvet Fern Salon & Spa", you: true, rank: [4, 2, 6, 9], ai: [38, 61, 22, 12], rating: 4.6, reviews: 214, replyRate: 0.42 },
+  { name: "Rondout Hair Studio", rank: [1, 5, 2, 3], ai: [71, 33, 64, 40], rating: 4.8, reviews: 512, replyRate: 0.91 },
+  { name: "Stockade Beauty Bar", rank: [2, 1, 4, 6], ai: [55, 70, 31, 18], rating: 4.7, reviews: 388, replyRate: 0.77 },
+  { name: "Hudson Glow Spa", rank: [3, 7, 1, 11], ai: [49, 12, 58, 9], rating: 4.5, reviews: 301, replyRate: 0.35 },
+  { name: "Uptown Shears", rank: [6, 9, 8, 1], ai: [20, 8, 15, 66], rating: 4.4, reviews: 176, replyRate: 0.6 },
 ];
 const ENGINES = [
   { name: "ChatGPT", you: 31, leader: 68 },
@@ -22,7 +22,7 @@ const ENGINES = [
   { name: "Gemini", you: 27, leader: 59 },
   { name: "Perplexity", you: 19, leader: 63 },
 ];
-// 7x7 local grid, Google rank for "bakery near me" around the store (0 = not in top 20)
+// 7x7 local grid, Google rank for "hair salon near me" around the store (0 = not in top 20)
 const GRID = [
   [0, 14, 11, 9, 12, 17, 0],
   [15, 9, 6, 5, 7, 10, 16],
@@ -42,18 +42,18 @@ type Rec = {
   fix: { kind: "go"; to: string; label: string } | { kind: "kg"; label: string };
 };
 const RECS: Rec[] = [
-  { id: "faq", title: "Answer the questions AI engines are asked", signal: "SCOUT_AI_CITATION_COUNT", why: "Competitors with FAQs on their profile and site are cited 2.4× more often in AI answers for “custom cakes kingston ny”.", impact: "High", fix: { kind: "kg", label: "Add 4 FAQs to the Knowledge Graph" } },
+  { id: "faq", title: "Answer the questions AI engines are asked", signal: "SCOUT_AI_CITATION_COUNT", why: "Competitors with FAQs on their profile and site are cited 2.4× more often in AI answers for “balayage kingston ny”.", impact: "High", fix: { kind: "kg", label: "Add 4 FAQs to the Knowledge Graph" } },
   { id: "reply", title: "Reply to negative reviews within 2 days", signal: "SCOUT_NEGATIVE_REVIEWS_RESPONDED_TO_FRACTION", why: "You reply to 42% of reviews; the top two competitors reply to 77–91%. Response rate is a Google local ranking input.", impact: "High", fix: { kind: "go", to: "reviews", label: "Open the reply queue" } },
   { id: "velocity", title: "Lift review velocity", signal: "SCOUT_NEW_REVIEWS_PER_MONTH", why: "You average 6 new reviews a month vs 19 for the market leader.", impact: "High", fix: { kind: "go", to: "requests", label: "Send review requests" } },
   { id: "holiday", title: "Publish holiday hours before Dec 20", signal: "SCOUT_AGE_OF_LAST_BUSINESS_HOURS_UPDATE_BY_OWNER_DAYS", why: "Hours last updated by the owner 131 days ago. Fresh hours are a strong freshness signal in December.", impact: "Medium", fix: { kind: "go", to: "business", label: "Edit holiday hours" } },
-  { id: "page", title: "Give each service its own page", signal: "SCOUT_HAS_LOCAL_LANDING_PAGE", why: "No landing page ranks for “weekend brunch kingston”; Uptown Oven ranks #1 with a dedicated brunch page and LocalBusiness schema.", impact: "Medium", fix: { kind: "go", to: "pages", label: "Plan it in Pages" } },
+  { id: "page", title: "Give each service its own page", signal: "SCOUT_HAS_LOCAL_LANDING_PAGE", why: "No landing page ranks for “day spa kingston”; Uptown Shears ranks #1 with a dedicated spa page and LocalBusiness schema.", impact: "Medium", fix: { kind: "go", to: "pages", label: "Plan it in Pages" } },
   { id: "posts", title: "Post weekly on Google", signal: "SCOUT_MOST_RECENT_POST_AGE_DAYS", why: "Last Google post 38 days ago; active competitors post 4–6 times a month.", impact: "Medium", fix: { kind: "go", to: "posts", label: "Compose a post" } },
 ];
 
 const FAQS = [
-  { question: "Do you make custom celebration cakes?", answer: "Yes. Order custom birthday, wedding and celebration cakes at least 72 hours ahead online or at the counter." },
-  { question: "Can I order ahead for pickup or delivery?", answer: "Yes. Order online for in-store pickup, curbside pickup or same-day delivery in Kingston." },
-  { question: "Do you take brunch reservations?", answer: "Yes. Weekend brunch tables can be booked online." },
+  { question: "Do you offer balayage and color correction?", answer: "Yes. Our color specialists offer balayage, highlights and color correction. Book a free consultation online first." },
+  { question: "Do you take walk-ins?", answer: "We welcome walk-ins for nails and brows when a technician is free. Hair services are by appointment." },
+  { question: "Do you do bridal hair and makeup?", answer: "Yes. We offer bridal trials and on-site wedding-day styling for the whole party." },
   { question: "What are your holiday hours?", answer: "We post holiday hours on Google and our website each season. We're closed on Christmas Day." },
 ];
 // ------------------------------------------------
@@ -132,7 +132,7 @@ export default function Scout() {
         </section>
 
         <section className="card">
-          <div className="card-head"><h2>Local grid · “bakery near me”</h2></div>
+          <div className="card-head"><h2>Local grid · “hair salon near me”</h2></div>
           <div className="grid7" role="img" aria-label="7 by 7 grid of Google rank around the store">
             {GRID.flat().map((r, i) => <span key={i} className={cell(r)}>{r || "–"}</span>)}
           </div>
@@ -174,12 +174,12 @@ export default function Scout() {
         rest={[
           { label: "Prospect scan of a salon not yet on Yext (sales motion)", method: "POST", path: "/scout/prospectScans", note: "Scout Prospecting API, useful for a reseller pitching new salons. Body per the Scout > Prospecting reference." },
           { label: "Read the scan's results and evidence", method: "GET", path: "/scout/prospectScans/{prospectScan}/fetchResults" },
-          { label: "Apply a fix: FAQs", method: "PUT", path: "/entities/AndyBK", body: { frequentlyAskedQuestions: [{ question: "Do you make custom celebration cakes?", answer: "Yes…" }] } },
-          { label: "Apply a fix: description with service + city", method: "PUT", path: "/entities/AndyBK", body: { description: "Neighborhood bakery in Kingston, NY…" } },
+          { label: "Apply a fix: FAQs", method: "PUT", path: "/entities/AndyBK", body: { frequentlyAskedQuestions: [{ question: "Do you offer balayage?", answer: "Yes…" }] } },
+          { label: "Apply a fix: description with service + city", method: "PUT", path: "/entities/AndyBK", body: { description: "Full-service beauty salon in Kingston, NY…" } },
         ]}
         mcp={[
           { tool: "brand_scout_onboarding__GetOnboardingStatus", args: { parent: "accounts/4945323" }, note: "Today returns phase: unconfigured, next step create_client." },
-          { tool: "scout__GetPublishedPromptConfiguration", note: "The AI prompts Scout asks engines (e.g. “best custom cakes in Kingston”)." },
+          { tool: "scout__GetPublishedPromptConfiguration", note: "The AI prompts Scout asks engines (e.g. “best balayage in Kingston”)." },
           { tool: "scout__GetMetricsByBrandName", note: "You vs competitors on any SCOUT_* metric." },
           { tool: "scout__GetHeadToHeadWinRates", note: "Win / loss / tie where you both appear." },
           { tool: "scout__QueryBrandScoutMetrics", note: "AI visibility, sentiment and citation counts over time." },

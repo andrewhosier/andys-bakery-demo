@@ -86,7 +86,7 @@ export default function Listings() {
       <header className="page-head">
         <div>
           <h1>Listings</h1>
-          <p className="lede">{rows.length || "…"} publishers monitored for Andy's Bakery. Edit the business once and Yext keeps every one of them in sync.</p>
+          <p className="lede">{rows.length || "…"} publishers monitored for Velvet Fern Salon & Spa. Edit the business once and Yext keeps every one of them in sync.</p>
         </div>
         <button className="btn" onClick={() => go("business")}><span className="material-icons">edit</span> Edit business info</button>
       </header>
@@ -143,7 +143,7 @@ export default function Listings() {
           { tool: "listings__listDuplicates", note: "Duplicate listings Yext can suppress." },
           { tool: "publisher_disruptions__ListPublisherDisruptions", note: "Check before blaming a slow sync on your integration." },
         ]}
-        prompt="Which of Andy's Bakery's listings need action right now, and why? Then check listing accuracy for HOURS and PHONE on Google, Apple and Yelp."
+        prompt="Which of Velvet Fern's listings need action right now, and why? Then check listing accuracy for HOURS and PHONE on Google, Apple and Yelp."
       />
     </div>
   );

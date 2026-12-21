@@ -255,7 +255,7 @@ export default function Business() {
           <section className="card">
             <div className="card-head"><h2><span className="material-icons">sell</span> Products, services and payments</h2></div>
             <label className="full">Products<Tags id="f-products" value={draft.products || []} onChange={(v) => set("products", v)} placeholder="Add a product and press Enter" /></label>
-            <label className="full top">Services<Tags id="f-services" value={draft.services || []} onChange={(v) => set("services", v)} placeholder="e.g. Custom cakes, Catering" /></label>
+            <label className="full top">Services<Tags id="f-services" value={draft.services || []} onChange={(v) => set("services", v)} placeholder="e.g. Balayage, Bridal styling" /></label>
             <div className="top">
               <span className="small muted"><b>Payment options</b></span>
               <div className="checks">
@@ -274,7 +274,7 @@ export default function Business() {
             <div className="card-head"><h2>How it appears on Google</h2></div>
             <div className="gprev">
               <div className="gprev-name">{draft.name || "Business name"}</div>
-              <div className="small muted">Bakery · $ {draft.closed && <b className="err-text">· Closed</b>}</div>
+              <div className="small muted">Beauty salon · $$ {draft.closed && <b className="err-text">· Closed</b>}</div>
               <div className="gprev-row"><span className="material-icons">place</span>{draft.addressHidden ? `${a.city}, ${a.region}` : [a.line1, a.line2, `${a.city}, ${a.region} ${a.postalCode}`].filter(Boolean).join(", ")}</div>
               <div className="gprev-row"><span className="material-icons">schedule</span>
                 {draft.closed ? "Closed" : todayHours?.isClosed || !todayHours ? "Closed today" : <>Open today · {to12(todayHours.openIntervals?.[0]?.start)}–{to12(todayHours.openIntervals?.[0]?.end)}</>}
@@ -317,9 +317,9 @@ export default function Business() {
             method: "PUT",
             path: "/entities/AndyBK",
             body: {
-              name: "Andy's Bakery",
+              name: "Velvet Fern Salon & Spa",
               mainPhone: "+19177249988",
-              websiteUrl: { url: "https://www.andybakery.com" },
+              websiteUrl: { url: "https://www.velvetfernsalon.com" },
               address: { line1: "1 Rodney Street", city: "Kingston", region: "NY", postalCode: "12401", countryCode: "US" },
               hours: { monday: { openIntervals: [{ start: "07:00", end: "18:00" }] }, "…": "other days", holidayHours: [{ date: "2026-12-25", isClosed: true }] },
               paymentOptions: ["VISA", "MASTERCARD", "APPLEPAY", "CASH"],
@@ -334,7 +334,7 @@ export default function Business() {
           { tool: "suggestions__listSuggestions", args: { path: { externalBusinessId: "5554655" }, query: { entityIds: "AndyBK", statuses: "pending" } } },
           { tool: "listings__ListListingAccuracy", args: { business_id: 4945323, entity_ids: ["AndyBK"], field_names: ["NAME", "ADDRESS", "MAIN_PHONE", "URL", "HOURS"] } },
         ]}
-        prompt="Compare Andy's Bakery's Knowledge Graph profile with what Google, Apple and Yelp show for name, address, phone, website and hours, and list any mismatches."
+        prompt="Compare Velvet Fern's Knowledge Graph profile with what Google, Apple and Yelp show for name, address, phone, website and hours, and list any mismatches."
       />
     </div>
   );

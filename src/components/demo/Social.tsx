@@ -55,9 +55,9 @@ export function PostRow({ p }: { p: Post }) {
 }
 
 const IDEAS = [
-  { label: "Holiday hours", prompt: "Let customers know our holiday hours and that we're closed on Christmas Day. Encourage ordering holiday pies ahead." },
-  { label: "New product", prompt: "Announce our new cardamom morning buns, available weekends only while they last." },
-  { label: "Booking push", prompt: "Weekend brunch tables are filling up. Invite people to book online." },
+  { label: "Holiday hours", prompt: "Let clients know our holiday hours and that we're closed on Christmas Day. Encourage booking holiday blowouts early." },
+  { label: "New service", prompt: "Announce our new scalp-care facial, a 45-minute treatment available Thursday to Saturday." },
+  { label: "Booking push", prompt: "Saturday color appointments are filling up for January. Invite people to book online." },
 ];
 
 function pickText(r: any): string {
@@ -99,7 +99,7 @@ export default function Social() {
     const t = r.ok ? pickText(r) : "";
     if (t) setText(t);
     else {
-      setText(`${prompt.replace(/\.$/, "")}. See you soon at ${entity?.name || "Andy's Bakery"}!`);
+      setText(`${prompt.replace(/\.$/, "")}. See you soon at ${entity?.name || "Velvet Fern Salon & Spa"}!`);
       setMsg({ tone: "info", text: r.ok ? "Yext returned no text, so this is a template draft." : `Yext AI unavailable (${r.error}), so this is a template draft.` });
     }
     setStage("compose");
@@ -128,7 +128,7 @@ export default function Social() {
       <header className="page-head">
         <div>
           <h1 className="page-title">Posts</h1>
-          <p className="lede">{posts.loading ? "Loading posts…" : `${list.length} posts for ${entity?.name || "Andy's Bakery"}`}. Draft with Yext AI, approve, then publish or schedule.</p>
+          <p className="lede">{posts.loading ? "Loading posts…" : `${list.length} posts for ${entity?.name || "Velvet Fern Salon & Spa"}`}. Draft with Yext AI, approve, then publish or schedule.</p>
         </div>
         <button className="btn" onClick={() => { setComposing(true); setStage("compose"); }}><span className="material-icons">add</span> Create Post</button>
       </header>
@@ -191,7 +191,7 @@ export default function Social() {
             <div className="gbp">
               <div className="gbp-head">
                 <span className="pub-logo" dangerouslySetInnerHTML={{ __html: logoFor(publisher) }} />
-                <div><b>{entity?.name || "Andy's Bakery"}</b><div className="muted small">{pubName(publisher)} · {when ? new Date(when).toLocaleDateString() : "now"}</div></div>
+                <div><b>{entity?.name || "Velvet Fern Salon & Spa"}</b><div className="muted small">{pubName(publisher)} · {when ? new Date(when).toLocaleDateString() : "now"}</div></div>
               </div>
               {photo && <img className="gbp-photo" src={photo} alt="" />}
               <p>{text || <span className="muted">Your post appears here.</span>}</p>
@@ -230,7 +230,7 @@ export default function Social() {
         rest={[
           { label: "Which networks this location can post to", method: "GET", path: "/social/eligibility?entityIds=AndyBK&publishers=GOOGLEMYBUSINESS,FACEBOOK,INSTAGRAM" },
           { label: "Write post text with Yext AI", method: "POST", path: "/posts/generatePostText", body: { textPrompt: "Holiday hours, closed Christmas Day", entityIds: ["AndyBK"], publishers: ["GOOGLEMYBUSINESS"], tone: "friendly" } },
-          { label: "Publish or schedule", method: "POST", path: "/posts", body: { entityIds: ["AndyBK"], publisher: "GOOGLEMYBUSINESS", text: "…", photoUrls: ["https://a.mktgcdn.com/…"], clickthroughUrl: "http://www.andybakery.com", topicType: "STANDARD", postDate: "2026-12-20T09:00:00-05:00" } },
+          { label: "Publish or schedule", method: "POST", path: "/posts", body: { entityIds: ["AndyBK"], publisher: "GOOGLEMYBUSINESS", text: "…", photoUrls: ["https://a.mktgcdn.com/…"], clickthroughUrl: "https://www.velvetfernsalon.com", topicType: "STANDARD", postDate: "2026-12-20T09:00:00-05:00" } },
           { label: "List posts and their status", method: "GET", path: "/posts?entityIds=AndyBK" },
         ]}
         mcp={[

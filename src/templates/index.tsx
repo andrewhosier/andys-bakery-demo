@@ -15,7 +15,7 @@ export const config: TemplateConfig = {
 export const getPath: GetPath<TemplateRenderProps> = () => "index.html";
 
 export const getHeadConfig: GetHeadConfig<TemplateRenderProps> = (): HeadConfig => ({
-  title: "Meevo Marketing — Andy's Bakery",
+  title: "Meevo Marketing — Velvet Fern Salon & Spa",
   charset: "UTF-8",
   viewport: "width=device-width, initial-scale=1",
   tags: [

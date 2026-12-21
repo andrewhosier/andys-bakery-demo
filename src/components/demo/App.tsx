@@ -138,8 +138,6 @@ function Shell() {
           <img className="brand-logo" alt="Meevo" src={BRAND_LOGO} />
           <span className="brand-pill">Marketing</span>
         </a>
-        <span className="header-divider" />
-        <span className="header-product">Listings, Reviews &amp; Social</span>
         <div className="header-right">
           <button className="btn btn-secondary btn-sm" onClick={() => setLogOpen(!logOpen)} aria-expanded={logOpen}>
             <span className="material-icons">terminal</span> API calls <span className="count">{calls}</span>
@@ -155,10 +153,10 @@ function Shell() {
           </div>
           <div className="sidebar-biz">
             <div className="biz-icon">
-              {logo.startsWith("https://") ? <img src={logo} alt="" /> : <span className="material-icons">bakery_dining</span>}
+              {logo.startsWith("https://") ? <img src={logo} alt="" /> : <span className="material-icons">spa</span>}
             </div>
             <div>
-              <div className="biz-name">{entity?.name || "Andy's Bakery"}</div>
+              <div className="biz-name">{entity?.name || "Velvet Fern Salon & Spa"}</div>
               <div className="biz-sub">{entity?.address ? `${entity.address.city}, ${entity.address.region}` : "Loading…"}</div>
             </div>
           </div>

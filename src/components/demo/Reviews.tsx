@@ -124,7 +124,7 @@ export default function Reviews() {
   }
 
   // ---- simulate a new review ----
-  const [nr, setNr] = React.useState({ authorName: "Demo Guest", rating: 2, content: "The croissants were stale by 10am and nobody at the counter seemed to care." });
+  const [nr, setNr] = React.useState({ authorName: "Demo Guest", rating: 2, content: "Waited 25 minutes past my appointment time and my toner came out brassy." });
   async function createReview() {
     setBusy("create");
     const r = await yext("review.create", nr);
@@ -321,11 +321,11 @@ export default function Reviews() {
         ]}
         mcp={[
           { tool: "reviews__listReviews", args: { account_id: 4945323, awaiting_response: true, max_rating: 3 }, note: "Respect canRespond on each review before offering a reply." },
-          { tool: "reviews__listReviewThemes", args: { account_id: 4945323 }, note: "Themes give the drafting agent context (e.g. 'stale pastries' trending)." },
+          { tool: "reviews__listReviewThemes", args: { account_id: 4945323 }, note: "Themes give the drafting agent context (e.g. 'running late' trending)." },
           { tool: "actions__ListPendingActions", args: { parent: "accounts/4945323", action_types: ["REVIEWS__GENERATED_REVIEW_RESPONSE", "REVIEWS__AUTOPILOT_REVIEW_RESPONSE"] }, note: "Drafts waiting for approval in Action Center." },
           { tool: "actions__GetActionDetails", args: { action_name: "accounts/4945323/actions/…" }, note: "The proposed reply text and its status." },
         ]}
-        prompt="List Andy's Bakery reviews that still need a reply. Draft a reply to each one in our brand voice, using the review themes for context, and show me the 1–3 star drafts for approval first."
+        prompt="List Velvet Fern Salon & Spa reviews that still need a reply. Draft a reply to each one in our brand voice, using the review themes for context, and show me the 1–3 star drafts for approval first."
       />
     </div>
   );

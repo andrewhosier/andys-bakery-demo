@@ -88,7 +88,7 @@ export default async function agent(request: any) {
   if (p.task === "draft-reply") {
     const rating = Number(p.rating) || 0;
     const author = String(p.authorName || "there").split(" ")[0];
-    const business = String(p.businessName || "Andy's Bakery");
+    const business = String(p.businessName || "Velvet Fern Salon & Spa");
     const text = rating >= 4
       ? `Thank you so much, ${author}! We're thrilled you enjoyed your visit to ${business} and can't wait to see you again soon.`
       : rating === 3

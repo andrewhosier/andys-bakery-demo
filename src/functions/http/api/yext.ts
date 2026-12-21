@@ -7,7 +7,7 @@
  * latency, request body) so the demo can show the real call on screen.
  *
  * Environment variables (Site Settings > Environment Variables, no YEXT_PUBLIC_ prefix):
- *   YEXT_API_KEY     required  Management API key for the Andy's Bakery account
+ *   YEXT_API_KEY     required  Management API key for the demo salon's account (Andy's Bakery test account)
  *   YEXT_ACCOUNT_ID  optional  defaults to "me" (the key's own account)
  *   YEXT_ENTITY_ID   optional  defaults to "AndyBK"
  *   YEXT_API_HOST    optional  defaults to "https://api.yextapis.com"

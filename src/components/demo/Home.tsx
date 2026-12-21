@@ -38,7 +38,7 @@ export default function Home() {
       <header className="page-head">
         <div>
           <h1 className="page-title">Overview</h1>
-          <p className="lede">Manage your listings, reviews and social for {entity?.name || "Andy's Bakery"}.</p>
+          <p className="lede">Manage your listings, reviews and social for {entity?.name || "Velvet Fern Salon & Spa"}.</p>
           <div className="meta-row small muted">
             <span>Account <b>{config?.accountId ?? "…"}</b></span>
             <span>Entity <b>{config?.entityId ?? "…"}</b></span>
