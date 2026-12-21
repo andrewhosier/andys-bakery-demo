@@ -112,8 +112,15 @@ function Shell() {
     const sync = () => setSection(current());
     sync();
     window.addEventListener("hashchange", sync);
-    const off = onLog((l) => setCalls(l.length));
-    loadReviews().then((rv) => setAwaiting(rv.filter((r) => !hasOwnerReply(r)).length), () => setAwaiting(null));
+    // Recount the Reviews badge whenever a review is created or replied to.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const recount = () => loadReviews().then((rv) => setAwaiting(rv.filter((r) => !hasOwnerReply(r)).length), () => setAwaiting(null));
+    const off = onLog((l) => {
+      setCalls(l.length);
+      const op = l[0]?.op;
+      if (op === "review.comment" || op === "review.create") { clearTimeout(timer); timer = setTimeout(recount, 3000); }
+    });
+    recount();
     // Label cells of .stack tables so they read as cards on phones.
     const labeler = new MutationObserver(() => {
       document.querySelectorAll<HTMLTableCellElement>(".stack td:not([data-l])").forEach((c) => {
