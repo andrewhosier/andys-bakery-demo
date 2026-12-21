@@ -143,7 +143,6 @@ function Shell() {
       <header className="header">
         <a className="brand" href="#overview" aria-label="Meevo">
           <img className="brand-logo" alt="Meevo" src={BRAND_LOGO} />
-          <span className="brand-pill">Marketing</span>
         </a>
         <div className="header-right">
           <button className="btn btn-secondary btn-sm" onClick={() => setLogOpen(!logOpen)} aria-expanded={logOpen}>
@@ -154,10 +153,6 @@ function Shell() {
       </header>
       <div className="layout">
         <nav className="sidebar" aria-label="Sections">
-          <div className="sidebar-org">
-            <div className="sidebar-org-label">Powered by MeevoIQ</div>
-            <div className="sidebar-org-name">Meevo Marketing</div>
-          </div>
           <div className="sidebar-biz">
             <div className="biz-icon">
               {logo.startsWith("https://") ? <img src={logo} alt="" /> : <span className="material-icons">spa</span>}
