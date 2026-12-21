@@ -1,6 +1,6 @@
 import * as React from "react";
 import { yext, resp } from "./api";
-import { Banner, HowTo, Source, Stat, useAsync, fmtDate } from "./ui";
+import { Banner, HowTo, Source, Stat, useAsync, fmtDate, Hint } from "./ui";
 import { useDemo } from "./context";
 import { loadReviews } from "./Reviews";
 import { logoFor } from "./logos";
@@ -136,7 +136,7 @@ export default function Social() {
       {composing && (
         <div className="grid2">
           <section className="card">
-            <div className="card-head"><h2>New post</h2><span className={`chip t-${stage === "posted" ? "ok" : stage === "pending" ? "warn" : "muted"}`}><span className="dot" />{stage === "compose" ? "Draft" : stage === "pending" ? "Awaiting approval" : "Posted"}</span></div>
+            <div className="card-head"><h2>New post</h2><Hint id="post.compose" /><span className={`chip t-${stage === "posted" ? "ok" : stage === "pending" ? "warn" : "muted"}`}><span className="dot" />{stage === "compose" ? "Draft" : stage === "pending" ? "Awaiting approval" : "Posted"}</span></div>
             <div className="pills">
               {PUBLISHERS.map((p) => (
                 <button key={p.id} className={`pill-btn ${publisher === p.id ? "on" : ""}`} onClick={() => setPublisher(p.id)} aria-pressed={publisher === p.id}>
@@ -187,7 +187,7 @@ export default function Social() {
           </section>
 
           <section className="card">
-            <div className="card-head"><h2>Preview</h2></div>
+            <div className="card-head"><h2>Preview</h2><Hint id="post.preview" /></div>
             <div className="gbp">
               <div className="gbp-head">
                 <span className="pub-logo" dangerouslySetInnerHTML={{ __html: logoFor(publisher) }} />
@@ -203,14 +203,15 @@ export default function Social() {
       )}
 
       <div className="stats">
-        <Stat label="Total posts" value={posts.loading ? "…" : list.length} />
-        <Stat label="Published" value={posts.loading ? "…" : list.filter((p) => p.status === "POST_SUCCEEDED").length} />
-        <Stat label="Scheduled" value={posts.loading ? "…" : list.filter((p) => p.status === "POST_SCHEDULED").length} />
-        <Stat label="Failed" value={posts.loading ? "…" : list.filter((p) => p.status === "POST_FAILED").length} />
+        <Stat hint="post.stats" label="Total posts" value={posts.loading ? "…" : list.length} />
+        <Stat hint="post.stats" label="Published" value={posts.loading ? "…" : list.filter((p) => p.status === "POST_SUCCEEDED").length} />
+        <Stat hint="post.stats" label="Scheduled" value={posts.loading ? "…" : list.filter((p) => p.status === "POST_SCHEDULED").length} />
+        <Stat hint="post.stats" label="Failed" value={posts.loading ? "…" : list.filter((p) => p.status === "POST_FAILED").length} />
       </div>
 
       <section className="card flush">
         <div className="pills pad">
+          <Hint id="post.list" />
           <button className={`pill-btn ${filter === "ALL" ? "on dark" : ""}`} onClick={() => setFilter("ALL")}>All posts</button>
           {PUBLISHERS.map((p) => (
             <button key={p.id} className={`pill-btn ${filter === p.id ? "on dark" : ""}`} onClick={() => setFilter(p.id)}>

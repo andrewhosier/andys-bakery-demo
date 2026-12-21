@@ -1,6 +1,6 @@
 import * as React from "react";
 import { yext } from "./api";
-import { HowTo, Stat } from "./ui";
+import { HowTo, Stat, Hint } from "./ui";
 import { useDemo } from "./context";
 
 // ---------------- SAMPLE DATA ----------------
@@ -92,15 +92,15 @@ export default function Scout() {
 
 
       <div className="stats">
-        <Stat label="AI visibility" value="30%" sub="share of AI answers that mention you · leader 66%" />
-        <Stat label="Avg Google rank" value={(you.rank.reduce((a, b) => a + b, 0) / you.rank.length).toFixed(1)} sub="across 4 tracked keywords" />
-        <Stat label="Head-to-head win rate" value="41%" sub="vs 4 tracked competitors" />
-        <Stat label="Review reply rate" value="42%" sub="market median 68%" />
+        <Stat hint="scout.visibility" label="AI visibility" value="30%" sub="share of AI answers that mention you · leader 66%" />
+        <Stat hint="scout.rank" label="Avg Google rank" value={(you.rank.reduce((a, b) => a + b, 0) / you.rank.length).toFixed(1)} sub="across 4 tracked keywords" />
+        <Stat hint="scout.winrate" label="Head-to-head win rate" value="41%" sub="vs 4 tracked competitors" />
+        <Stat hint="scout.reply" label="Review reply rate" value="42%" sub="market median 68%" />
       </div>
 
       <section className="card">
         <div className="card-head">
-          <h2>Competitor rankings</h2>
+          <h2>Competitor rankings</h2><Hint id="scout.rankings" />
           <div className="seg">
             {KEYWORDS.map((k, i) => <button key={k} className={i === kw ? "on" : ""} onClick={() => setKw(i)}>{k}</button>)}
           </div>
@@ -121,7 +121,7 @@ export default function Scout() {
 
       <div className="grid2">
         <section className="card">
-          <div className="card-head"><h2>AI search visibility</h2></div>
+          <div className="card-head"><h2>AI search visibility</h2><Hint id="scout.ai" /></div>
           {ENGINES.map((e) => (
             <div key={e.name} className="eng">
               <div className="row"><span>{e.name}</span><span className="muted small">you {e.you}% · leader {e.leader}%</span></div>
@@ -132,7 +132,7 @@ export default function Scout() {
         </section>
 
         <section className="card">
-          <div className="card-head"><h2>Local grid · “hair salon near me”</h2></div>
+          <div className="card-head"><h2>Local grid · “hair salon near me”</h2><Hint id="scout.grid" /></div>
           <div className="grid7" role="img" aria-label="7 by 7 grid of Google rank around the store">
             {GRID.flat().map((r, i) => <span key={i} className={cell(r)}>{r || "–"}</span>)}
           </div>
@@ -142,7 +142,7 @@ export default function Scout() {
       </div>
 
       <section className="card accent">
-        <div className="card-head"><h2>From recommendation to fix</h2></div>
+        <div className="card-head"><h2>From recommendation to fix</h2><Hint id="scout.recs" /></div>
         <div className="recs">
           {RECS.map((r) => (
             <article key={r.id} className="rec">

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { agent, yext, resp } from "./api";
-import { Banner, HowTo, Source, Stars, Stat, useAsync, fmtDate } from "./ui";
+import { Banner, HowTo, Source, Stars, Stat, useAsync, fmtDate, Hint } from "./ui";
 import { useDemo } from "./context";
 import { logoFor } from "./logos";
 
@@ -181,10 +181,10 @@ export default function Reviews() {
       </header>
 
       <div className="stats">
-        <Stat label="Reviews" value={reviews.loading ? "…" : list.length} />
-        <Stat label="Average rating" value={reviews.loading ? "…" : avg.toFixed(1)} sub={<Stars n={avg} />} />
-        <Stat label="Awaiting reply" value={reviews.loading ? "…" : list.length - replied} />
-        <Stat label="In approval queue" value={queue.length} />
+        <Stat hint="rev.total" label="Reviews" value={reviews.loading ? "…" : list.length} />
+        <Stat hint="rev.avg" label="Average rating" value={reviews.loading ? "…" : avg.toFixed(1)} sub={<Stars n={avg} />} />
+        <Stat hint="rev.awaiting" label="Awaiting reply" value={reviews.loading ? "…" : list.length - replied} />
+        <Stat hint="rev.queue" label="In approval queue" value={queue.length} />
       </div>
 
       {banner && <Banner tone={banner.tone}>{banner.text}</Banner>}
@@ -192,7 +192,7 @@ export default function Reviews() {
 
       <div className="grid2">
         <section className="card">
-          <div className="card-head"><h2>1 · A new review comes in</h2></div>
+          <div className="card-head"><h2>1 · A new review comes in</h2><Hint id="rev.new" /></div>
           <p className="muted small">Creates a real first-party review on AndyBK through <code>POST /reviews</code>. Use it to trigger the flow on stage.</p>
           <div className="form">
             <label>Name<input id="nr-name" value={nr.authorName} onChange={(e) => setNr({ ...nr, authorName: e.target.value })} /></label>
@@ -207,7 +207,7 @@ export default function Reviews() {
         </section>
 
         <section className="card">
-          <div className="card-head"><h2>2 · Response policy</h2></div>
+          <div className="card-head"><h2>2 · Response policy</h2><Hint id="rev.policy" /></div>
           <label className="chk"><input id="auto-pos" type="checkbox" checked={autoPositive} onChange={(e) => setAutoPositive(e.target.checked)} /> Auto-post AI replies to 4–5★ reviews</label>
           <p className="muted small">1–3★ replies always wait for a person. Autopilot drafts with Yext's <code>generateComment</code>, falling back to the demo agent.</p>
           <button className="btn" disabled={busy === "autopilot" || reviews.loading} onClick={runAutopilot}>{busy === "autopilot" ? "Running…" : "Run autopilot on new reviews"}</button>
@@ -237,7 +237,7 @@ export default function Reviews() {
 
       {queue.length > 0 && (
         <section className="card accent">
-          <div className="card-head"><h2>3 · Approval queue</h2><span className="pill">{queue.length}</span></div>
+          <div className="card-head"><h2>3 · Approval queue</h2><Hint id="rev.approval" /><span className="pill">{queue.length}</span></div>
           {queue.map((r) => (
             <div key={r.id} className="approve">
               <div><Stars n={r.rating} /> <b>{r.authorName}</b>: “{r.content}”</div>
@@ -256,7 +256,7 @@ export default function Reviews() {
 
       <section className="card">
         <div className="card-head">
-          <h2>Inbox</h2>
+          <h2>Inbox</h2><Hint id="rev.inbox" />
           <button className="btn btn-secondary btn-sm" onClick={reviews.reload}><span className="material-icons">refresh</span> Refresh</button>
         </div>
         <div className="pills">

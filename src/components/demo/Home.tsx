@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Stars, Stat, useAsync, fmtDate } from "./ui";
+import { HowTo, Stars, Stat, useAsync, fmtDate, Hint } from "./ui";
 import { useDemo } from "./context";
 import { loadAllListings } from "./Listings";
 import { loadReviews, hasOwnerReply } from "./Reviews";
@@ -45,22 +45,21 @@ export default function Home() {
             <span>Profile updated <b>{fmtDate(entity?.meta?.timestamp) || "…"}</b></span>
           </div>
         </div>
-        <button className="btn" onClick={() => go("posts")}><span className="material-icons">add</span> Create Post</button>
       </header>
 
 
       <div className="stats big">
-        <Stat label="Average rating" value={reviews.loading ? "…" : avg.toFixed(1)} sub={<><Stars n={avg} /> {rv.length} reviews</>} />
-        <Stat label="Reviews awaiting reply" value={reviews.loading ? "…" : awaiting} sub={<button className="link" onClick={() => go("reviews")}>Open inbox</button>} />
-        <Stat label="Listings live" value={listings.loading ? "…" : `${live}/${ls.length}`} sub="publishers in sync" />
-        <Stat label="Profile completeness" value={entity ? `${Math.round((filled / PROFILE_FIELDS.length) * 100)}%` : "…"} sub={`${filled} of ${PROFILE_FIELDS.length} key fields`} />
-        <Stat label="Next holiday hours" value={nextHol ? new Date(nextHol.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "None set"} sub={nextHol ? (nextHol.isClosed ? "closed" : "short hours") : <button className="link" onClick={() => go("business")}>Add one</button>} />
-        <Stat label="Social posts" value={posts.loading ? "…" : (posts.value || []).length} sub={<button className="link" onClick={() => go("posts")}>Compose</button>} />
-        <Stat label="AI visibility (Scout)" value="30%" sub="market leader 66%" />
+        <Stat hint="home.rating" label="Average rating" value={reviews.loading ? "…" : avg.toFixed(1)} sub={<><Stars n={avg} /> {rv.length} reviews</>} />
+        <Stat hint="home.awaiting" label="Reviews awaiting reply" value={reviews.loading ? "…" : awaiting} sub={<button className="link" onClick={() => go("reviews")}>Open inbox</button>} />
+        <Stat hint="home.listings" label="Listings live" value={listings.loading ? "…" : `${live}/${ls.length}`} sub="publishers in sync" />
+        <Stat hint="home.completeness" label="Profile completeness" value={entity ? `${Math.round((filled / PROFILE_FIELDS.length) * 100)}%` : "…"} sub={`${filled} of ${PROFILE_FIELDS.length} key fields`} />
+        <Stat hint="home.holiday" label="Next holiday hours" value={nextHol ? new Date(nextHol.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "None set"} sub={nextHol ? (nextHol.isClosed ? "closed" : "short hours") : <button className="link" onClick={() => go("business")}>Add one</button>} />
+        <Stat hint="home.posts" label="Social posts" value={posts.loading ? "…" : (posts.value || []).length} sub={<button className="link" onClick={() => go("posts")}>Compose</button>} />
+        <Stat hint="home.scout" label="AI visibility (Scout)" value="30%" sub="market leader 66%" />
       </div>
 
       <section className="card">
-        <div className="card-head"><h2>Demo walkthrough</h2></div>
+        <div className="card-head"><h2>Demo walkthrough</h2><Hint id="home.walkthrough" /></div>
         <ol className="asks">
           {ASKS.map((a) => (
             <li key={a.n}>
@@ -76,7 +75,7 @@ export default function Home() {
 
       <div className="grid2">
         <section className="card">
-          <div className="card-head"><h2>Latest reviews</h2></div>
+          <div className="card-head"><h2>Latest reviews</h2><Hint id="home.reviews" /></div>
           <ul className="list">
             {rv.slice(0, 4).map((r) => (
               <li key={r.id}><Stars n={r.rating} /> <b>{r.authorName}</b> <span className="muted small">{fmtDate(r.publisherDate)}</span><p className="small">{r.content}</p></li>
@@ -85,7 +84,7 @@ export default function Home() {
           </ul>
         </section>
         <section className="card">
-          <div className="card-head"><h2>Recent posts</h2><button className="btn btn-text btn-sm" onClick={() => go("posts")}>View all</button></div>
+          <div className="card-head"><h2>Recent posts</h2><Hint id="home.recentPosts" /><button className="btn btn-text btn-sm" onClick={() => go("posts")}>View all</button></div>
           <ul className="list">
             {(posts.value || []).slice(0, 3).map((p: any) => <PostRow key={p.id || p.postId} p={p} />)}
             {!posts.loading && !(posts.value || []).length && <li className="muted">No posts yet.</li>}
@@ -94,7 +93,7 @@ export default function Home() {
       </div>
       <div className="grid1">
         <section className="card">
-          <div className="card-head"><h2>How this portal talks to Yext</h2></div>
+          <div className="card-head"><h2>How this portal talks to Yext</h2><Hint id="home.arch" /></div>
           <ol className="arch small">
             <li><b>Browser</b> (this page, a PagesJS static template) calls <code>/api/yext</code> with an operation name, never a key.</li>
             <li><b>Pages serverless function</b> maps the operation to one allowlisted Management API call, adds the key from a private environment variable, and returns the result with a trace.</li>
@@ -104,6 +103,26 @@ export default function Home() {
           <p className="muted small">Open <b>API calls</b> (top right) at any time to see each real request, its status and latency.</p>
         </section>
       </div>
+      <HowTo
+        title="Build the Overview yourself"
+        notes={<>Every number on this page comes from four reads, fanned out in parallel when the page loads. In production, cache them for a few minutes or refresh them from webhooks (Reviews, Listings and Entities webhooks) so the dashboard stays current without polling. Each card's <b>API</b> button shows the exact call behind it.</>}
+        rest={[
+          { label: "Profile: completeness and next holiday", method: "GET", path: "/entities/AndyBK" },
+          { label: "Reviews: average rating and awaiting reply", method: "GET", path: "/reviews?limit=50", note: "Page with pageToken for more than 50. Awaiting reply = no BUSINESS_OWNER comment." },
+          { label: "Listings: live out of total", method: "GET", path: "/listings/listings?locationIds=AndyBK&limit=100" },
+          { label: "Posts: count and recent posts", method: "GET", path: "/posts?entityIds=AndyBK" },
+          { label: "Trend data for charts", method: "POST", path: "/reports", note: "Analytics Reports API for impressions, searches and actions over time; metric and dimension names are in Analytics > Catalog." },
+        ]}
+        mcp={[
+          { tool: "entities__getEntity", args: { path: { entityId: "AndyBK", externalBusinessId: "5554655" } } },
+          { tool: "reviews__listReviews", args: { account_id: 4945323, awaiting_response: true } },
+          { tool: "listings__listListings", args: { path: { externalBusinessId: "5554655" }, query: { limit: 100 } } },
+          { tool: "analytics__QueryMetrics", note: "Profile views, searches and actions for trend cards." },
+          { tool: "scout__QueryBrandScoutMetrics", note: "AI visibility, once Scout is configured." },
+          { tool: "actions__ListGroupedActions", args: { parent: "accounts/4945323" }, note: "Everything waiting for approval, for a to-do card." },
+        ]}
+        prompt="Give me a one-screen summary for Velvet Fern Salon & Spa: average rating, reviews waiting for a reply, how many listings are live, the next holiday hours, and anything in Action Center that needs approval."
+      />
     </div>
   );
 }

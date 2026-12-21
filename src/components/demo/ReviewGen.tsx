@@ -1,6 +1,6 @@
 import * as React from "react";
 import { agent, yext, resp } from "./api";
-import { Banner, HowTo, useAsync, fmtDate } from "./ui";
+import { Banner, HowTo, useAsync, fmtDate, Hint } from "./ui";
 import { useDemo } from "./context";
 
 type Decision = { row: number; firstName: string; lastName: string; contact: string; channel: string; send: boolean; reason: string; title: string };
@@ -119,7 +119,7 @@ export default function ReviewGen() {
     <>
       <section className="card" id="review-generation">
         <div className="card-head">
-          <h2>Review requests after a visit</h2>
+          <h2>Review requests after a visit<Hint id="gen.upload" /></h2>
           <span className="muted small">Upload → agent decides → you approve → Yext sends</span>
         </div>
         <div className="drop"
@@ -160,6 +160,7 @@ export default function ReviewGen() {
                 </tbody>
               </table>
             </div>
+            <div className="row-left small muted">Sending to Yext<Hint id="gen.send" /></div>
             <label className="chk"><input id="confirm-test" type="checkbox" checked={confirmTest} onChange={(e) => setConfirmTest(e.target.checked)} /> I've checked this list. Send these requests</label>
             <button className="btn" disabled={!confirmTest || !toSend.length || busy === "send"} onClick={send}>
               {busy === "send" ? "Sending…" : `Send ${toSend.length} review request${toSend.length === 1 ? "" : "s"}`}
@@ -168,6 +169,7 @@ export default function ReviewGen() {
         )}
         {msg && <Banner tone={msg.tone}>{msg.text}</Banner>}
 
+        <div className="row-left small muted top">Recent invitations<Hint id="gen.recent" /></div>
         <details>
           <summary>Recent invitations in Yext ({invites.loading ? "…" : (invites.value || []).length})</summary>
           {invites.error && <p className="muted small">{invites.error}</p>}

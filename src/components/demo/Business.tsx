@@ -1,6 +1,6 @@
 import * as React from "react";
 import { yext } from "./api";
-import { Banner, HowTo, useAsync, fmtDate } from "./ui";
+import { Banner, HowTo, useAsync, fmtDate, Hint } from "./ui";
 import { useDemo } from "./context";
 import { loadAllListings, Propagation } from "./Listings";
 
@@ -159,7 +159,7 @@ export default function Business() {
       <div className="biz-grid">
         <div className="biz-forms">
           <section className="card">
-            <div className="card-head"><h2><span className="material-icons">storefront</span> Basics</h2></div>
+            <div className="card-head"><h2><span className="material-icons">storefront</span> Basics</h2><Hint id="biz.basics" /></div>
             <div className="form">
               <label className="full">Business name<input id="f-name" value={draft.name || ""} onChange={(e) => set("name", e.target.value)} /></label>
               <label className="full">Description
@@ -171,7 +171,7 @@ export default function Business() {
           </section>
 
           <section className="card">
-            <div className="card-head"><h2><span className="material-icons">call</span> Contact</h2></div>
+            <div className="card-head"><h2><span className="material-icons">call</span> Contact</h2><Hint id="biz.contact" /></div>
             <div className="form">
               <label>Main phone<input id="f-phone" type="tel" value={draft.mainPhone || ""} onChange={(e) => set("mainPhone", e.target.value)} placeholder="+18455550100" /></label>
               <label>Alternate phone<input id="f-phone2" type="tel" value={draft.alternatePhone || ""} onChange={(e) => set("alternatePhone", e.target.value || null)} /></label>
@@ -181,7 +181,7 @@ export default function Business() {
           </section>
 
           <section className="card">
-            <div className="card-head"><h2><span className="material-icons">place</span> Address</h2></div>
+            <div className="card-head"><h2><span className="material-icons">place</span> Address</h2><Hint id="biz.address" /></div>
             <div className="form">
               <label className="full">Street address<input id="f-line1" value={a.line1 || ""} onChange={(e) => setAddr("line1", e.target.value)} /></label>
               <label className="full">Address line 2<input id="f-line2" value={a.line2 || ""} onChange={(e) => setAddr("line2", e.target.value)} /></label>
@@ -194,7 +194,7 @@ export default function Business() {
           </section>
 
           <section className="card">
-            <div className="card-head"><h2><span className="material-icons">schedule</span> Hours</h2></div>
+            <div className="card-head"><h2><span className="material-icons">schedule</span> Hours</h2><Hint id="biz.hours" /></div>
             <table className="hours">
               <tbody>
                 {DAYS.map((d) => {
@@ -241,7 +241,7 @@ export default function Business() {
           </section>
 
           <section className="card">
-            <div className="card-head"><h2><span className="material-icons">link</span> Links and social</h2></div>
+            <div className="card-head"><h2><span className="material-icons">link</span> Links and social</h2><Hint id="biz.links" /></div>
             <div className="form">
               <label>Menu<input id="f-menu" type="url" value={draft.menuUrl?.url || ""} onChange={(e) => setUrl("menuUrl", e.target.value)} /></label>
               <label>Order online<input id="f-order" type="url" value={draft.orderUrl?.url || ""} onChange={(e) => setUrl("orderUrl", e.target.value)} /></label>
@@ -253,7 +253,7 @@ export default function Business() {
           </section>
 
           <section className="card">
-            <div className="card-head"><h2><span className="material-icons">sell</span> Products, services and payments</h2></div>
+            <div className="card-head"><h2><span className="material-icons">sell</span> Products, services and payments</h2><Hint id="biz.offerings" /></div>
             <label className="full">Products<Tags id="f-products" value={draft.products || []} onChange={(v) => set("products", v)} placeholder="Add a product and press Enter" /></label>
             <label className="full top">Services<Tags id="f-services" value={draft.services || []} onChange={(v) => set("services", v)} placeholder="e.g. Balayage, Bridal styling" /></label>
             <div className="top">
@@ -271,7 +271,7 @@ export default function Business() {
 
         <aside className="biz-side">
           <section className="card">
-            <div className="card-head"><h2>How it appears on Google</h2></div>
+            <div className="card-head"><h2>How it appears on Google</h2><Hint id="biz.preview" /></div>
             <div className="gprev">
               <div className="gprev-name">{draft.name || "Business name"}</div>
               <div className="small muted">Beauty salon · $$ {draft.closed && <b className="err-text">· Closed</b>}</div>
@@ -291,7 +291,7 @@ export default function Business() {
           </section>
 
           <section className="card">
-            <div className="card-head"><h2>Where it goes</h2></div>
+            <div className="card-head"><h2>Where it goes</h2><Hint id="biz.propagation" /></div>
             <Propagation listings={listings.value || []} runKey={runKey} fields={sent} />
           </section>
         </aside>

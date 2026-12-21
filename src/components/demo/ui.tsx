@@ -1,4 +1,5 @@
 import * as React from "react";
+import { HINTS } from "./hints";
 
 export type RestStep = { label: string; method: string; path: string; body?: unknown; note?: string };
 export type McpStep = { tool: string; args?: unknown; note?: string };
@@ -101,10 +102,63 @@ export function Source({ kind }: { kind: "live" | "sample" | "mixed" }) {
   return <span className={`src src-${kind}`}>{label}</span>;
 }
 
-export function Stat({ label, value, sub, kind = "live" }: { label: string; value: React.ReactNode; sub?: React.ReactNode; kind?: "live" | "sample" }) {
+/** Small "How it's built" toggle: the REST call and Yext MCP tool behind a card or number. */
+export function Hint({ id }: { id: string }) {
+  const spec = HINTS[id];
+  const [open, setOpen] = React.useState(false);
+  const [right, setRight] = React.useState(false);
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  if (!spec) return null;
+  return (
+    <span className="hint" ref={ref}>
+      <button className={`hint-btn ${open ? "on" : ""}`} onClick={() => { const r = ref.current?.getBoundingClientRect(); setRight(!!r && r.left + 460 > window.innerWidth); setOpen(!open); }} aria-expanded={open} aria-label="How it's built: API and MCP" title="How it's built: API and MCP">
+        <span className="material-icons">code</span><span className="hint-txt">API</span>
+      </button>
+      {open && (
+        <span className={`hint-pop ${right ? "align-right" : ""}`} role="dialog" aria-label="How it's built">
+          <span className="hint-title">How it's built</span>
+          <span className="hint-how">{spec.how}</span>
+          {spec.rest && spec.rest.length > 0 && (
+            <>
+              <span className="hint-sub">REST API</span>
+              {spec.rest.map((r, i) => (
+                <span key={i} className="hint-row">
+                  <span className="hint-line"><span className={`verb v-${r.m.toLowerCase()}`}>{r.m}</span><code>{r.p}</code></span>
+                  {r.n && <span className="hint-note">{r.n}</span>}
+                </span>
+              ))}
+            </>
+          )}
+          {spec.mcp && spec.mcp.length > 0 && (
+            <>
+              <span className="hint-sub">Yext MCP</span>
+              {spec.mcp.map((t, i) => (
+                <span key={i} className="hint-row">
+                  <span className="hint-line"><span className="verb v-mcp">TOOL</span><code>{t.t}</code></span>
+                  {t.a && <code className="hint-args">{t.a}</code>}
+                  {t.n && <span className="hint-note">{t.n}</span>}
+                </span>
+              ))}
+            </>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function Stat({ label, value, sub, kind = "live", hint }: { label: string; value: React.ReactNode; sub?: React.ReactNode; kind?: "live" | "sample"; hint?: string }) {
   return (
     <div className={`stat ${kind === "sample" ? "is-sample" : ""}`}>
-      <div className="stat-label">{label}</div>
+      <div className="stat-label">{label}{hint && <Hint id={hint} />}</div>
       <div className="stat-value">{value}</div>
       {sub && <div className="stat-sub">{sub}</div>}
     </div>

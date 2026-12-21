@@ -1,5 +1,5 @@
 import * as React from "react";
-import { HowTo, Source, Copy } from "./ui";
+import { HowTo, Source, Copy, Hint } from "./ui";
 import { useDemo } from "./context";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -83,7 +83,7 @@ export default function Pages() {
       </header>
 
       <section className="card">
-        <div className="card-head"><h2>Three ways to run Pages</h2></div>
+        <div className="card-head"><h2>Three ways to run Pages</h2><Hint id="pages.levels" /></div>
         <div className="levels">
           {LEVELS.map((l, i) => (
             <article key={l.name} className="level">
@@ -100,7 +100,7 @@ export default function Pages() {
 
       <div className="grid2">
         <section className="card">
-          <div className="card-head"><h2>Live page preview</h2><span className="muted small">rendered from AndyBK right now</span></div>
+          <div className="card-head"><h2>Live page preview</h2><Hint id="pages.preview" /><span className="muted small">rendered from AndyBK right now</span></div>
           <div className="lp">
             <div className="lp-hero">
               <b>{entity?.name || "…"}</b>
@@ -126,7 +126,7 @@ export default function Pages() {
         </section>
 
         <section className="card">
-          <div className="card-head"><h2>Structured data from the Knowledge Graph</h2>{localJson && <Copy text={localJson} />}</div>
+          <div className="card-head"><h2>Structured data from the Knowledge Graph</h2><Hint id="pages.schema" />{localJson && <Copy text={localJson} />}</div>
           <p className="muted small">The JSON-LD a Pages template emits for AndyBK. This is what Scout's <code>SCOUT_HAS_LOCAL_BUSINESS_SCHEMA</code> checks and what AI engines read.</p>
           <pre className="tall">{localJson || "Loading entity…"}</pre>
           {schema?.faq && <p className="small ok-text">Plus a FAQPage block with {faqs.length} questions.</p>}
@@ -134,7 +134,7 @@ export default function Pages() {
       </div>
 
       <section className="card">
-        <div className="card-head"><h2>What a salon site looks like on Pages</h2></div>
+        <div className="card-head"><h2>What a salon site looks like on Pages</h2><Hint id="pages.plan" /></div>
         <div className="scroll">
           <table className="tbl stack">
             <thead><tr><th>Page type</th><th>What's on it</th><th>Knowledge Graph source</th></tr></thead>

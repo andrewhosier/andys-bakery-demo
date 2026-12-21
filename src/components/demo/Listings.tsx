@@ -1,6 +1,6 @@
 import * as React from "react";
 import { yext, resp } from "./api";
-import { Banner, HowTo, Stat, useAsync } from "./ui";
+import { Banner, HowTo, Stat, useAsync, Hint } from "./ui";
 import { useDemo } from "./context";
 import { logoFor } from "./logos";
 
@@ -92,16 +92,16 @@ export default function Listings() {
       </header>
 
       <div className="stats">
-        <Stat label="Total listings" value={listings.loading ? "…" : rows.length} sub="publishers monitored" />
-        <Stat label="Synced" value={listings.loading ? "…" : by("LIVE")} sub="accurate listings" />
-        <Stat label="Action required" value={listings.loading ? "…" : by("WAITING_ON_CUSTOMER") + by("UNAVAILABLE")} sub="needs you" />
-        <Stat label="Processing" value={listings.loading ? "…" : by("WAITING_ON_PUBLISHER") + by("WAITING_ON_YEXT")} sub="in progress" />
-        <Stat label="Opted out" value={listings.loading ? "…" : by("OPTED_OUT")} sub="not enrolled" />
+        <Stat hint="lst.total" label="Total listings" value={listings.loading ? "…" : rows.length} sub="publishers monitored" />
+        <Stat hint="lst.synced" label="Synced" value={listings.loading ? "…" : by("LIVE")} sub="accurate listings" />
+        <Stat hint="lst.action" label="Action required" value={listings.loading ? "…" : by("WAITING_ON_CUSTOMER") + by("UNAVAILABLE")} sub="needs you" />
+        <Stat hint="lst.processing" label="Processing" value={listings.loading ? "…" : by("WAITING_ON_PUBLISHER") + by("WAITING_ON_YEXT")} sub="in progress" />
+        <Stat hint="lst.optedout" label="Opted out" value={listings.loading ? "…" : by("OPTED_OUT")} sub="not enrolled" />
       </div>
 
       <section className="card">
         <div className="card-head">
-          <h2>Key publishers</h2>
+          <h2>Key publishers</h2><Hint id="lst.key" />
           <button className="btn btn-secondary btn-sm" onClick={listings.reload}><span className="material-icons">refresh</span> Refresh</button>
         </div>
         {listings.error && <Banner tone="err">{listings.error}</Banner>}
@@ -109,7 +109,7 @@ export default function Listings() {
       </section>
 
       <section className="card flush">
-        <div className="card-head pad"><h2><span className="material-icons">location_on</span> Publisher listings</h2><span className="muted small">{rows.length} publishers</span></div>
+        <div className="card-head pad"><h2><span className="material-icons">location_on</span> Publisher listings</h2><Hint id="lst.table" /><span className="muted small">{rows.length} publishers</span></div>
         <div className="scroll">
           <table className="tbl stack">
             <thead>
