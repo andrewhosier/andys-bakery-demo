@@ -138,7 +138,13 @@ const OPS: Record<string, (p: Json) => Call> = {
   "review.update": (p) => ({
     method: "PUT",
     path: `/reviews/${id(p.reviewId)}`,
-    body: { content: p.content ? str(p.content, 2000) : undefined, rating: p.rating ? Math.min(5, Math.max(1, num(p.rating))) : undefined, authorName: p.authorName ? str(p.authorName, 80) : undefined },
+    // First Party reviews (collected by Yext) only accept status changes; External First Party reviews also accept content, rating and author.
+    body: {
+      content: p.content ? str(p.content, 2000) : undefined,
+      rating: p.rating ? Math.min(5, Math.max(1, num(p.rating))) : undefined,
+      authorName: p.authorName ? str(p.authorName, 80) : undefined,
+      status: p.status && ["LIVE", "QUARANTINED", "REMOVED"].includes(String(p.status)) ? String(p.status) : undefined,
+    },
     write: true,
   }),
   "review.commentUpdate": (p) => ({
