@@ -61,16 +61,14 @@ export const HINTS: Record<string, HintSpec> = {
     ],
   },
   "home.scout": {
-    how: "Scout Visibility Score for the location, from the Analytics API. Sample until Scout scans this account.",
+    how: "How often the salon outranks nearby competitors in AI answers, from Scout. Sample until Scout scans this account.",
     rest: [
-      { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_VISIBILITY_SCORE"], "dimensions": ["WEEKS"], "filters": { ${ED}, "entityIds": ["${ENTITY}"] } }` },
-      { m: "GET", p: "/analytics/catalog", n: "Confirms which Scout metrics and dimensions this account can report on." },
+      { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_AI_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { ${ED}, "entityIds": ["${ENTITY}"] } }` },
+      { m: "GET", p: "/analytics/catalog", n: "Confirms which Scout metrics this account can report on." },
     ],
-    mcp: [
-      { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiAnswerRank", "scoutSentimentScore"], date_range: { period: "WEEKS", period_count: 8 } } }`, n: "Metric view aiVisibility." },
-      { t: "analytics__ListMetricViews", a: `{ account_id: ${ACCT} }`, n: "Lists the Scout views: aiVisibility, aiAnswers, aiCitations, scoutSearchResults, scoutMarketPerformance, scoutHeadToHead*." },
-    ],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiWinRate"] } }`, n: "Metric view scoutMarketPerformance." }],
   },
+
   "home.walkthrough": {
     how: "Static list of the five asks from Nick's email, linking to each section.",
     mcp: [{ t: "(none)", n: "Navigation only; each section has its own calls." }],
@@ -171,53 +169,90 @@ export const HINTS: Record<string, HintSpec> = {
   "post.list": { how: "All posts with publisher, date, status and photo; filter pills filter by publisher.", rest: [{ m: "GET", p: `/posts?entityIds=${ENTITY}`, n: "Filter by publisher client-side." }, { m: "GET", p: "/entityPosts/{entityPostId}/comments", n: "Comments on a post." }], mcp: [{ t: "actions__ListPendingActions", a: `{ action_types: ["SOCIAL__SOCIAL_COMMENT"] }`, n: "Comments waiting for a reply." }] },
 
   // ---------------- Scout ----------------
-  // Scout data is read with the Analytics API (POST /analytics/reports, SCOUT_* metrics from the
-  // Scout Data Dictionary) or, for agents, analytics__QueryMetrics on the Scout metric views.
-  "scout.visibility": {
-    how: "Scout Visibility Score: how visible the location is across Google and AI search (sample data on this account).",
-    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_VISIBILITY_SCORE", "SCOUT_AI_RANK_SCORE"], "dimensions": ["WEEKS"], "filters": { ${ED}, "entityIds": ["${ENTITY}"] } }` }],
-    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiAnswerRank", "scoutSentimentScore"], date_range: { period: "WEEKS", period_count: 8 } } }`, n: "Metric view aiVisibility." }],
+  // All Scout numbers come from the Analytics API (POST /analytics/reports with SCOUT_* metrics)
+  // or the MCP analytics tools (analytics__QueryMetrics on the Scout metric views).
+  "scout.summary": {
+    how: "One-paragraph read-out of the month: search counts plus overall, Google and AI win rates. An agent writes it from the numbers below.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE", "SCOUT_SERP_WIN_RATE", "SCOUT_AI_WIN_RATE"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutUniqueAiSearches"] } }`, n: "Metric view aiAnswers: number of AI searches." }, { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutSerpWinRate", "scoutAiWinRate"] } }`, n: "Metric view scoutMarketPerformance." }],
   },
-  "scout.rank": {
-    how: "Average Google local-pack position across tracked keywords (sample data).",
-    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_GOOGLE_RANK"], "dimensions": ["WEEKS"], "filters": { ${ED}, "entityIds": ["${ENTITY}"] } }` }],
-    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutGoogleRank"] } }`, n: "Metric view scoutSearchResults." }],
+  "scout.overall": {
+    how: "How often you outrank competitors where you both appear, on Google and in AI answers combined.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutOverallHeadToHeadWinRateByLocation"] } }`, n: "Metric view scoutHeadToHeadByLocation." }],
   },
-  "scout.winrate": {
-    how: "How often you beat each competitor where you both appear (sample data).",
-    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE", "SCOUT_AI_HEAD_TO_HEAD_WIN_RATE", "SCOUT_SERP_HEAD_TO_HEAD_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { ${ED} } }` }],
-    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutOverallHeadToHeadWinRateByLocation", "scoutAiHeadToHeadWinRateByLocation"] } }`, n: "Metric view scoutHeadToHeadByLocation." }, { t: "scout__GetHeadToHeadWinRates", n: "Broken out by competitor." }],
+  "scout.googlewin": {
+    how: "Share of Google searches where you rank above a tracked competitor.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_SERP_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutSerpWinRate", "scoutSerpOverlap"] } }`, n: "Metric view scoutMarketPerformance." }],
   },
-  "scout.reply": {
-    how: "Share of Google reviews with an owner reply, vs the market (sample data).",
-    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_REVIEWS_RESPONDED_TO_FRACTION", "SCOUT_NEGATIVE_REVIEWS_RESPONDED_TO_FRACTION"], "dimensions": ["WEEKS"], "filters": { ${ED} } }` }],
-    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutAvgReviewResponseDaysLast12Months", "scoutOwnerReviewResponsesPastMonth"] } }`, n: "Metric view scoutSearchResults." }, { t: "scout__GetMetricsByBrandName", n: "Same metric for each competitor." }],
+  "scout.aiwin": {
+    how: "Share of AI answers where you're ranked above a tracked competitor.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_AI_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiWinRate", "scoutAiOverlap"] } }`, n: "Metric view scoutMarketPerformance." }],
   },
-  "scout.rankings": {
-    how: "You vs competitors per keyword: Google rank and AI rank (sample data).",
-    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_GOOGLE_RANK", "SCOUT_AI_RANK_SCORE", "SCOUT_RATING", "SCOUT_REVIEW_COUNT"], "dimensions": ["WEEKS"], "filters": { ${ED}, "keyword": [...], "competitor": [...] } }`}, { m: "GET", p: "/analytics/catalog", n: "Lists the dimensions each Scout metric supports in this account." }],
-    mcp: [{ t: "scout__GetMetricsByBrandName", n: "Any Scout metric for you and each competitor." }, { t: "scout__ListDimensionCatalog", n: "Keywords and competitors tracked." }],
-  },
-  "scout.ai": {
-    how: "Visibility per AI engine against the leader (sample data).",
-    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_AI_RANK_SCORE", "SCOUT_AI_WIN_RATE"], "dimensions": ["WEEKS"], "filters": { ${ED} } }` }],
-    mcp: [{ t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutPositiveMentionCount", "scoutNegativeMentionCount", "scoutAiCitationCount"] } }`, n: "Metric views aiAnswers and aiCitations." }, { t: "scout__GetAICitationsExport", n: "Which pages the AI cited." }],
-  },
-  "scout.serp": {
-    how: "Google local results for the selected keyword: who holds the 3-pack, where you rank, and the profile signals behind it (sample data).",
-    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_GOOGLE_RANK", "SCOUT_SERP_WIN_RATE", "SCOUT_RATING", "SCOUT_REVIEW_COUNT", "SCOUT_NEW_REVIEWS_PER_MONTH"], "dimensions": ["WEEKS"], "filters": { ${ED}, "keyword": ["hair salon near me"] } }` }],
-    mcp: [
-      { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutGoogleRank", "scoutRating", "scoutReviewCount", "scoutNewReviewsPerMonth", "scoutAvgReviewResponseDaysLast12Months", "scoutMostRecentPostAgeDays", "scoutListingsAccuracy"] } }`, n: "Metric view scoutSearchResults: one row per business and keyword." },
-      { t: "analytics__QueryMetrics", a: `{ query: { metric_ids: ["scoutSerpWinRate"] } }`, n: "Metric view scoutMarketPerformance." },
-    ],
+  "scout.h2h": {
+    how: "Wins, losses and ties against each competitor where you both appear.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_OVERALL_HEAD_TO_HEAD_WIN_COUNT", "SCOUT_OVERALL_HEAD_TO_HEAD_LOST_COUNT", "SCOUT_OVERALL_HEAD_TO_HEAD_TIE_COUNT", "SCOUT_OVERALL_HEAD_TO_HEAD_WIN_RATE"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutOverallHeadToHeadWinRateByLocation"], dimension_ids: ["brandName"] } }`, n: "One row per competitor." }],
   },
   "scout.recs": {
-    how: "Each recommendation ties to a Scout signal; the fix is a real API write or a jump to the section that makes it.",
+    how: "Scout's recommended fixes. Each button opens the section that makes the change, or writes it straight to the Knowledge Graph.",
     rest: [
-      { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_HAS_LOCAL_LANDING_PAGE", "SCOUT_NEW_REVIEWS_PER_MONTH", "SCOUT_AGE_OF_LAST_BUSINESS_HOURS_UPDATE_BY_OWNER_DAYS"], "dimensions": ["WEEKS"] }`},
       { m: "PUT", p: `/entities/${ENTITY}`, n: "FAQ fix: { frequentlyAskedQuestions: [{ question, answer }] }" },
+      { m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_NEW_REVIEWS_PER_MONTH", "SCOUT_AGE_OF_LAST_BUSINESS_HOURS_UPDATE_BY_OWNER_DAYS", "SCOUT_HAS_LOCAL_LANDING_PAGE"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15" } }` },
     ],
-    mcp: [{ t: "scout__GetSignalMetricMapping", n: "Signal → outcome." }, { t: "actions__ListPendingActions", a: `{ job_types: ["SCOUT__RECOMMENDATION"] }`, n: "Recommendations already turned into approvable actions." }],
+    mcp: [{ t: "actions__ListPendingActions", a: `{ parent: "accounts/${ACCT}" }`, n: "Recommendations as approvable actions in Action Center." }, { t: "actions__ListGroupedActions", n: "Grouped the way Scout shows them." }],
+  },
+  "scout.googlesum": {
+    how: "How many Google searches Scout ran, and for which keywords.",
+    rest: [{ m: "GET", p: "/analytics/catalog", n: "Lists the Scout keyword dimension and its values." }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutSerpOverlap"], dimension_ids: ["keyword"] } }`, n: "Searches per keyword where you and a competitor both appear." }],
+  },
+  "scout.rankdist": {
+    how: "How your Google rank breaks down across the tracked keywords.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_GOOGLE_RANK"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutGoogleRank"], dimension_ids: ["keyword"] } }`, n: "Metric view scoutSearchResults; bucket the ranks." }],
+  },
+  "scout.keywords": {
+    how: "Win rate, your rank and the top competitor for each keyword. Click a card to see its Google results below.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_SERP_WIN_RATE", "SCOUT_GOOGLE_RANK"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "keyword": ["hair salon near me"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutSerpWinRate"], dimension_ids: ["keyword"] } }`, n: "Metric view scoutMarketPerformance." }],
+  },
+  "scout.serp": {
+    how: "Google local results for the selected keyword, and the profile signals you're behind on.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_GOOGLE_RANK", "SCOUT_RATING", "SCOUT_REVIEW_COUNT", "SCOUT_NEW_REVIEWS_PER_MONTH"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "keyword": ["hair salon near me"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutGoogleRank", "scoutRating", "scoutReviewCount", "scoutNewReviewsPerMonth", "scoutAvgReviewResponseDaysLast12Months", "scoutMostRecentPostAgeDays", "scoutListingsAccuracy"] } }`, n: "Metric view scoutSearchResults: one row per business and keyword." }],
+  },
+  "scout.aisum": {
+    how: "How many AI searches Scout ran across models and questions.",
+    rest: [{ m: "GET", p: "/analytics/catalog", n: "Lists the AI search metrics and the source (AI model) dimension." }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutUniqueAiSearches"], dimension_ids: ["source"] } }`, n: "Metric view aiAnswers." }],
+  },
+  "scout.airank": {
+    how: "Your position in each AI answer, bucketed.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_AI_RANK_SCORE"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "entityIds": ["${ENTITY}"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiAnswerRank"], dimension_ids: ["keyword"] } }`, n: "Metric view aiVisibility." }],
+  },
+  "scout.sentiment": {
+    how: "Positive, neutral and negative mentions of the salon in AI answers.",
+    rest: [{ m: "GET", p: "/analytics/catalog", n: "Finds the Scout mention-count metric names for /analytics/reports." }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutPositiveMentionCount", "scoutNeutralMentionCount", "scoutNegativeMentionCount"] } }`, n: "Metric view aiAnswers." }, { t: "scout__GetBrandSentimentSnippetsExport", n: "The sentences behind each mention." }],
+  },
+  "scout.citations": {
+    how: "Which kinds of sources AI cites when it answers about the salon.",
+    rest: [{ m: "GET", p: "/analytics/catalog", n: "Finds the citation metric for /analytics/reports." }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiCitationCount"], dimension_ids: ["citationClassification"] } }`, n: "Metric view aiCitations; isMyBrand marks sources you control." }, { t: "scout__GetAICitationsExport", n: "The cited pages themselves." }],
+  },
+  "scout.models": {
+    how: "Win rate, citations and sentiment for each AI model.",
+    rest: [{ m: "POST", p: "/analytics/reports", n: `{ "metrics": ["SCOUT_AI_WIN_RATE"], "filters": { "startDate": "2026-11-16", "endDate": "2026-12-15", "searchEngine": ["SEARCH_GPT"] } }` }],
+    mcp: [{ t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiWinRate"], dimension_ids: ["source"] } }`, n: "source = SEARCH_GPT, ANTHROPIC_CLAUDE, GEMINI, GOOGLE_AI_OVERVIEW, PERPLEXITY…" }, { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutAiCitationCount"], dimension_ids: ["source"] } }` }],
+  },
+  "scout.prompts": {
+    how: "The questions Scout asks AI for the salon, and where you're named in each answer.",
+    rest: [{ m: "GET", p: "/analytics/catalog", n: "Lists the prompt-level metrics for /analytics/reports." }],
+    mcp: [{ t: "scout__GetPublishedPromptConfiguration", n: "The questions Scout asks." }, { t: "analytics__QueryMetrics", a: `{ account_id: ${ACCT}, query: { metric_ids: ["scoutPromptAiBrandAnswerCount"], dimension_ids: ["brandName"] } }`, n: "Metric view scoutPromptAnswerMentions." }],
   },
 
   // ---------------- Pages ----------------

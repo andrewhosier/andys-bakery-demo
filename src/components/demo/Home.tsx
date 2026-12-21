@@ -11,7 +11,7 @@ const ASKS = [
   { n: 1, title: "Business info and listings", text: "Update name, address, phone, website or hours, add a holiday closure, and watch it go out", to: "business", state: "Knowledge Graph update → Google, Apple, Yelp" },
   { n: 2, title: "Reviews end to end", text: "Review comes in → reply drafted → approved → posted", to: "reviews", state: "Inbox, AI draft, approval queue, workflow rules" },
   { n: 3, title: "Review requests", text: "How Review Generation sends an ask after a visit", to: "requests", state: "Upload, agent, approve, send" },
-  { n: 4, title: "Scout", text: "Competitor rankings, AI visibility, recommendation → fix", to: "scout", state: "Rankings, AI visibility, one-click fixes" },
+  { n: 4, title: "Scout", text: "Win rates on Google and AI, competitors, recommendation → fix", to: "scout", state: "Win rates, competitors, one-click fixes" },
   { n: 5, title: "Pages", text: "How far Pages goes with Scout, and what we'd build", to: "pages", state: "Page preview, schema, salon page plan" },
 ];
 
@@ -55,7 +55,7 @@ export default function Home() {
         <Stat hint="home.completeness" label="Profile completeness" value={entity ? `${Math.round((filled / PROFILE_FIELDS.length) * 100)}%` : "…"} sub={`${filled} of ${PROFILE_FIELDS.length} key fields`} />
         <Stat hint="home.holiday" label="Next holiday hours" value={nextHol ? new Date(nextHol.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "None set"} sub={nextHol ? (nextHol.isClosed ? "closed" : "short hours") : <button className="link" onClick={() => go("business")}>Add one</button>} />
         <Stat hint="home.posts" label="Social posts" value={posts.loading ? "…" : (posts.value || []).length} sub={<button className="link" onClick={() => go("posts")}>Compose</button>} />
-        <Stat hint="home.scout" label="AI visibility (Scout)" value="30%" sub="market leader 66%" />
+        <Stat hint="home.scout" label="AI win rate (Scout)" value="42%" sub="you outrank competitors in 42% of AI answers" />
       </div>
 
       <section className="card">
@@ -111,14 +111,14 @@ export default function Home() {
           { label: "Reviews: average rating and awaiting reply", method: "GET", path: "/reviews?limit=50", note: "Page with pageToken for more than 50. Awaiting reply = no BUSINESS_OWNER comment." },
           { label: "Listings: live out of total", method: "GET", path: "/listings/listings?locationIds=AndyBK&limit=100" },
           { label: "Posts: count and recent posts", method: "GET", path: "/posts?entityIds=AndyBK" },
-          { label: "Trend data and Scout scores", method: "POST", path: "/analytics/reports", note: "Analytics API. Same call for listings, reviews, social and Scout metrics; GET /analytics/catalog lists what this account can query.", body: { metrics: ["AVERAGE_RATING", "SCOUT_VISIBILITY_SCORE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-01", endDate: "2026-12-20" } } },
+          { label: "Trend data and Scout scores", method: "POST", path: "/analytics/reports", note: "Analytics API. Same call for listings, reviews, social and Scout metrics; GET /analytics/catalog lists what this account can query.", body: { metrics: ["AVERAGE_RATING", "SCOUT_AI_WIN_RATE"], dimensions: ["WEEKS"], filters: { startDate: "2026-11-01", endDate: "2026-12-20" } } },
         ]}
         mcp={[
           { tool: "entities__getEntity", args: { path: { entityId: "AndyBK", externalBusinessId: "5554655" } } },
           { tool: "reviews__listReviews", args: { account_id: 4945323, awaiting_response: true } },
           { tool: "listings__listListings", args: { path: { externalBusinessId: "5554655" }, query: { limit: 100 } } },
           { tool: "analytics__QueryMetrics", note: "Profile views, searches and actions for trend cards." },
-          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutAiAnswerRank", "averageRating", "listingsLive"], date_range: { period: "WEEKS", period_count: 8 } } }, note: "Scout, reviews and listings metrics in one query." },
+          { tool: "analytics__QueryMetrics", args: { account_id: 4945323, query: { metric_ids: ["scoutAiWinRate", "averageRating", "listingsLive"], date_range: { period: "WEEKS", period_count: 8 } } }, note: "Scout, reviews and listings metrics in one query." },
           { tool: "actions__ListGroupedActions", args: { parent: "accounts/4945323" }, note: "Everything waiting for approval, for a to-do card." },
         ]}
         prompt="Give me a one-screen summary for Velvet Fern Salon & Spa: average rating, reviews waiting for a reply, how many listings are live, the next holiday hours, and anything in Action Center that needs approval."
